@@ -325,9 +325,11 @@ if (stickyCta) {
         }
         const zero = Math.max(1, Math.ceil(s / GAP));
         msgEl.classList.toggle('is-ok', backup);
-        if (backup) msgEl.textContent = '„Papa ist krank, aber wir bleiben in unserem Haus.“';
-        else if (month >= zero) msgEl.textContent = `Nach ${zero} ${zero === 1 ? 'Monat' : 'Monaten'} ist das Ersparte weg. Danach fehlen jeden Monat 3.450 €.`;
-        else msgEl.textContent = 'Noch reicht das Ersparte …';
+        const msg = backup ? '„Papa ist krank, aber wir bleiben in unserem Haus.“'
+            : month >= zero ? `Nach ${zero} ${zero === 1 ? 'Monat' : 'Monaten'} ist das Ersparte weg. Danach fehlen jeden Monat 3.450 €.`
+            : 'Noch reicht das Ersparte …';
+        // Nur bei echter Änderung schreiben, sonst liest der Screenreader bei jedem Monat neu vor
+        if (msgEl.textContent !== msg) msgEl.textContent = msg;
         const end = s - gap * MONTHS;
         chart.setAttribute('aria-label', backup
             ? `Mit Backup bleibt der Kontostand 24 Monate lang bei ${eur(s)}.`

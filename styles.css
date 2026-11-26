@@ -3601,7 +3601,7 @@ body {
     .myth-table td:first-child::after {
         content: ' – stimmt so nicht';
         font-family: 'IBM Plex Mono', monospace;
-        font-size: 12px;
+        font-size: 13px;
         color: var(--red-text);
     }
     .myth-table td:last-child { font-size: 15px; line-height: 1.5; color: var(--body); }
@@ -3611,8 +3611,9 @@ body {
 .drain-sim {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-    gap: 20px clamp(24px, 4vw, 56px);
-    align-items: center;
+    grid-template-areas: "info chart" "controls chart" "note note";
+    gap: 16px clamp(24px, 4vw, 56px);
+    align-items: end;
     margin-top: clamp(40px, 6vw, 64px);
     padding: clamp(20px, 3vw, 32px);
     border: 1px solid var(--line);
@@ -3661,6 +3662,9 @@ body {
 .drain-ctrls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .drain-btn { padding: 10px 18px; font-size: 15px; }
 .drain-btn[aria-pressed="true"] { background: var(--crayon-sun); border-color: var(--crayon-sun); }
+.drain-info { grid-area: info; }
+.drain-controls { grid-area: controls; align-self: start; }
+.drain-chart-wrap { grid-area: chart; align-self: center; }
 .drain-chart { position: relative; height: 240px; display: flex; gap: 3px; }
 .drain-chart::before {
     content: "";
@@ -3686,9 +3690,10 @@ body {
     border-radius: 0 0 3px 3px;
 }
 .drain-axis { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 6px; }
-.drain-note { grid-column: 1 / -1; margin-top: 0; }
+.drain-note { grid-area: note; margin-top: 0; }
 @media (max-width: 768px) {
-    .drain-sim { grid-template-columns: minmax(0, 1fr); }
+    .drain-sim { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "chart" "controls" "note"; }
+    .drain-msg { margin-bottom: 0; }
     .drain-chart { height: 200px; }
 }
 @media (prefers-reduced-motion: reduce) {
