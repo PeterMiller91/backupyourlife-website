@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,800&family=Caveat+Brush&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="preload" as="image" type="image/webp" imagesrcset="Bilder%20Website/papa-hebt-mich-hoch-480.webp 480w, Bilder%20Website/papa-hebt-mich-hoch-800.webp 800w, Bilder%20Website/papa-hebt-mich-hoch-1200.webp 1200w" imagesizes="(max-width: 768px) 100vw, 560px" fetchpriority="high">
-    <link rel="stylesheet" href="styles.css?v=20261112a">
+    <link rel="stylesheet" href="styles.css?v=20261126a">
     <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
 
     <script type="application/ld+json">
@@ -181,6 +181,30 @@
                     </div>
                     <p class="proof-source proof-source--left">Beispielwerte. Deine tatsächliche Erwerbsminderungsrente steht in deiner jährlichen Renteninformation.</p>
                 </div>
+            </div>
+
+            <!-- Monat-für-Monat-Simulator: rechnet nur im Browser, nichts wird gespeichert oder gesendet -->
+            <div class="drain-sim" id="drain-sim" role="group" aria-labelledby="drain-title">
+                <div class="drain-info">
+                    <h3 class="drain-title" id="drain-title">Wie lange reicht euer Erspartes?</h3>
+                    <p class="drain-text">Im Beispiel fehlen jeden Monat 3.450&nbsp;€. Schau zu, was Monat für Monat mit dem Konto passiert.</p>
+                    <div class="drain-top">
+                        <div class="drain-cal" id="drain-cal" aria-hidden="true"><small>Monat</small><b id="drain-month">24</b></div>
+                        <div class="drain-bal"><span>Kontostand</span><strong id="drain-bal">15.000 €</strong></div>
+                    </div>
+                    <p class="drain-msg" id="drain-msg" aria-live="polite"></p>
+                    <label class="drain-label" for="drain-sav">Euer Erspartes: <output id="drain-sav-out" for="drain-sav">15.000 €</output></label>
+                    <input class="drain-range" id="drain-sav" type="range" min="0" max="40000" step="1000" value="15000">
+                    <div class="drain-ctrls">
+                        <button class="btn btn-secondary drain-btn" type="button" id="drain-play">Nochmal abspielen</button>
+                        <button class="btn btn-secondary drain-btn" type="button" id="drain-backup" aria-pressed="false">Mit Backup</button>
+                    </div>
+                </div>
+                <div class="drain-chart-wrap">
+                    <div class="drain-chart" id="drain-chart" role="img" aria-label="Kontostand über 24 Monate"></div>
+                    <div class="drain-axis" aria-hidden="true"><span>Ausfall</span><span>nach 1 Jahr</span><span>nach 2 Jahren</span></div>
+                </div>
+                <p class="proof-source proof-source--left drain-note">Vereinfachtes Beispiel ohne Krankengeld, Zinsen oder Wartezeiten. „Mit Backup“ heißt hier: eine BU-Rente, die die Lücke von 3.450&nbsp;€ ganz schließt.</p>
             </div>
 
             <h3 class="proof-subheadline">Besonders wichtig, wenn du gerade …</h3>
@@ -805,7 +829,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261107a" defer></script>
+    <script src="script.js?v=20261126a" defer></script>
     <script src="quiz.js?v=20261107a" defer></script>
 </body>
 </html>

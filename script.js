@@ -285,6 +285,82 @@ if (stickyCta) {
     refresh();
 }
 
+// ==================== Monat-für-Monat-Simulator ====================
+// Zeigt, wie schnell das Ersparte bei 3.450 € Lücke pro Monat aufgebraucht ist.
+// Rechnet nur im Browser – es wird nichts gespeichert oder gesendet.
+(() => {
+    const sim = document.getElementById('drain-sim');
+    if (!sim) return;
+    const GAP = 3450, MONTHS = 24, SCALE = 32 / 40000; // 40.000 € füllen die 32 % über der Nulllinie
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const chart = document.getElementById('drain-chart');
+    const sav = document.getElementById('drain-sav');
+    const backupBtn = document.getElementById('drain-backup');
+    const cal = document.getElementById('drain-cal');
+    const monthEl = document.getElementById('drain-month');
+    const balEl = document.getElementById('drain-bal');
+    const msgEl = document.getElementById('drain-msg');
+    const eur = v => Math.round(v).toLocaleString('de-DE') + ' €';
+
+    chart.innerHTML = Array.from({ length: MONTHS }, () => '<div class="drain-bar"><i></i></div>').join('');
+    const bars = [...chart.querySelectorAll('i')];
+    let month = MONTHS, timer = 0, backup = false;
+
+    function render() {
+        const s = +sav.value, gap = backup ? 0 : GAP;
+        document.getElementById('drain-sav-out').textContent = eur(s);
+        bars.forEach((bar, i) => {
+            const m = i + 1, v = s - gap * m;
+            if (m > month) { bar.style.top = '32%'; bar.style.height = '0'; return; }
+            bar.classList.toggle('is-neg', v < 0);
+            bar.style.top = (v >= 0 ? 32 - v * SCALE : 32) + '%';
+            bar.style.height = Math.max(Math.abs(v) * SCALE, 0.6) + '%';
+        });
+        const bal = s - gap * month;
+        balEl.textContent = (bal < 0 ? '−' : '') + eur(Math.abs(bal));
+        balEl.classList.toggle('is-neg', bal < 0);
+        if (monthEl.textContent !== String(month)) {
+            monthEl.textContent = month;
+            cal.classList.remove('is-flip'); void cal.offsetWidth; cal.classList.add('is-flip');
+        }
+        const zero = Math.max(1, Math.ceil(s / GAP));
+        msgEl.classList.toggle('is-ok', backup);
+        if (backup) msgEl.textContent = '„Papa ist krank, aber wir bleiben in unserem Haus.“';
+        else if (month >= zero) msgEl.textContent = `Nach ${zero} ${zero === 1 ? 'Monat' : 'Monaten'} ist das Ersparte weg. Danach fehlen jeden Monat 3.450 €.`;
+        else msgEl.textContent = 'Noch reicht das Ersparte …';
+        const end = s - gap * MONTHS;
+        chart.setAttribute('aria-label', backup
+            ? `Mit Backup bleibt der Kontostand 24 Monate lang bei ${eur(s)}.`
+            : `Ohne Backup sinkt der Kontostand von ${eur(s)} auf minus ${eur(Math.abs(end))} nach 24 Monaten.`);
+    }
+
+    function play() {
+        clearInterval(timer);
+        month = reduce ? MONTHS : 0;
+        render();
+        if (reduce) return;
+        timer = setInterval(() => {
+            month++;
+            render();
+            if (month >= MONTHS) clearInterval(timer);
+        }, 260);
+    }
+
+    sav.addEventListener('input', render);
+    document.getElementById('drain-play').addEventListener('click', play);
+    backupBtn.addEventListener('click', () => {
+        backup = !backup;
+        backupBtn.setAttribute('aria-pressed', String(backup));
+        render();
+    });
+    render();
+
+    const drainObserver = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting) { play(); drainObserver.disconnect(); }
+    }, { threshold: 0.4 });
+    drainObserver.observe(sim);
+})();
+
 // Beim Laden mit Anker (z. B. von einer Unterseite auf #daten) die Antwort öffnen
 window.addEventListener('load', () => {
     if (location.hash.length > 1) openAccordionItem(document.getElementById(decodeURIComponent(location.hash.slice(1))));

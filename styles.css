@@ -3606,3 +3606,92 @@ body {
     }
     .myth-table td:last-child { font-size: 15px; line-height: 1.5; color: var(--body); }
 }
+
+/* ==================== Monat-für-Monat-Simulator (Das Risiko) ==================== */
+.drain-sim {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 20px clamp(24px, 4vw, 56px);
+    align-items: center;
+    margin-top: clamp(40px, 6vw, 64px);
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-warm);
+}
+.drain-title { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.15; margin-bottom: 8px; }
+.drain-text { font-size: 16px; margin-bottom: 18px; max-width: 46ch; }
+.drain-top { display: flex; align-items: center; gap: 16px; }
+.drain-cal {
+    width: 78px;
+    flex: none;
+    border: 2.5px solid var(--pencil);
+    border-radius: 10px;
+    overflow: hidden;
+    text-align: center;
+    background: var(--paper);
+}
+.drain-cal small { display: block; background: var(--crayon-red); color: var(--paper); font-size: 13px; font-weight: 800; padding: 2px 0; }
+.drain-cal b { display: block; font-size: 32px; line-height: 1.25; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.drain-cal.is-flip b { animation: drain-tear 0.3s ease-out; }
+@keyframes drain-tear { from { transform: translateY(-10px) rotate(-6deg); opacity: 0; } }
+.drain-bal span { display: block; font-size: 14px; color: var(--muted); }
+.drain-bal strong {
+    display: block;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--pencil);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.drain-bal strong.is-neg { color: var(--red-text); }
+.drain-msg {
+    font-family: 'Caveat Brush', cursive;
+    font-size: clamp(22px, 2.6vw, 26px);
+    line-height: 1.15;
+    color: var(--red-text);
+    min-height: 2.3em;
+    margin: 14px 0 12px;
+}
+.drain-msg.is-ok { color: var(--crayon-sky); }
+.drain-label { display: block; font-size: 15px; color: var(--pencil); }
+.drain-label output { font-family: 'IBM Plex Mono', monospace; }
+.drain-range { width: 100%; height: 32px; accent-color: var(--crayon-sky); }
+.drain-ctrls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.drain-btn { padding: 10px 18px; font-size: 15px; }
+.drain-btn[aria-pressed="true"] { background: var(--crayon-sun); border-color: var(--crayon-sun); }
+.drain-chart { position: relative; height: 240px; display: flex; gap: 3px; }
+.drain-chart::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 32%;
+    border-top: 2px solid var(--pencil);
+}
+.drain-bar { flex: 1; position: relative; }
+.drain-bar i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 32%;
+    height: 0;
+    border-radius: 3px;
+    background: var(--crayon-sky);
+    transition: top 0.25s ease-out, height 0.25s ease-out;
+}
+.drain-bar i.is-neg {
+    background: repeating-linear-gradient(-45deg, var(--crayon-red) 0 5px, #c93622 5px 10px);
+    border-radius: 0 0 3px 3px;
+}
+.drain-axis { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.drain-note { grid-column: 1 / -1; margin-top: 0; }
+@media (max-width: 768px) {
+    .drain-sim { grid-template-columns: minmax(0, 1fr); }
+    .drain-chart { height: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .drain-cal.is-flip b { animation: none; }
+    .drain-bar i { transition: none; }
+}
