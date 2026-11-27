@@ -336,11 +336,15 @@ if (stickyCta) {
             : `Ohne Backup sinkt der Kontostand von ${eur(s)} auf minus ${eur(Math.abs(end))} nach 24 Monaten.`);
     }
 
-    function play() {
+    // Automatisch (beim Reinscrollen) nur ohne „Bewegung reduzieren“.
+    // Klickt jemand selbst auf „Nochmal abspielen“, laufen die Monate immer durch –
+    // bei reduzierter Bewegung ohne Kalender- und Balken-Animation (siehe CSS).
+    function play(byUser) {
         clearInterval(timer);
-        month = reduce ? MONTHS : 0;
+        const animate = byUser === true || !reduce;
+        month = animate ? 0 : MONTHS;
         render();
-        if (reduce) return;
+        if (!animate) return;
         timer = setInterval(() => {
             month++;
             render();
@@ -349,7 +353,7 @@ if (stickyCta) {
     }
 
     sav.addEventListener('input', render);
-    document.getElementById('drain-play').addEventListener('click', play);
+    document.getElementById('drain-play').addEventListener('click', () => play(true));
     backupBtn.addEventListener('click', () => {
         backup = !backup;
         backupBtn.setAttribute('aria-pressed', String(backup));
