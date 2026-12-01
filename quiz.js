@@ -176,7 +176,7 @@ function requestClose() {
     closeQuiz();
 }
 
-closeBtn.addEventListener('click', closeQuiz);
+closeBtn.addEventListener('click', requestClose);
 overlay.addEventListener('click', (e) => { if (e.target === overlay) requestClose(); });
 
 document.addEventListener('keydown', (e) => {
@@ -587,6 +587,7 @@ function nextStepHtml() {
                 <p class="quiz-choice-hint">Dauert 30 Sekunden · du bestimmst die Uhrzeit</p>
                 <p class="quiz-choice-or"><span>oder</span></p>
                 <button class="btn btn-secondary btn-large quiz-choice-alt" type="button" id="quiz-call">${ICON.phone} Ruf mich an, wenn es dir passt</button>
+                <p class="quiz-field-error" id="err-call" role="alert"></p>
             </div>
             <p class="quiz-result-cta-sub">20 Minuten · kostenlos · ein Nein reicht – kein Nachtelefonieren</p>
         </div>`;
@@ -671,11 +672,21 @@ function bindNextStep() {
     on('quiz-call', async (btn) => {
         track('Gespräch gewählt', { art: 'rueckruf' });
         if (!state.phone) { state.choice = 'anruf-nummer'; rerenderNextStep('#quiz-late-phone'); return; }
+        // Erst bestätigen, wenn der Rückrufwunsch wirklich angekommen ist
+        const label = btn.innerHTML;
         btn.disabled = true;
-        state.choice = 'anruf';
-        track('Rückruf angefordert');
-        sendNote('anruf'); // nur Hinweis für dich – der Lead ist schon angekommen
-        rerenderNextStep();
+        btn.setAttribute('aria-busy', 'true');
+        btn.innerHTML = '<span class="quiz-spinner quiz-spinner--dark" aria-hidden="true"></span> Wird gesendet …';
+        const ok = await sendNote('anruf');
+        if (ok) { track('Rückruf angefordert'); state.choice = 'anruf'; rerenderNextStep(); return; }
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        btn.innerHTML = label;
+        const err = document.getElementById('err-call');
+        if (err) {
+            err.textContent = 'Dein Rückrufwunsch ist leider nicht bei mir angekommen. Bitte versuch es noch einmal.';
+            err.style.display = 'block';
+        }
     });
     on('quiz-call-confirm', async (btn) => {
         if (!takeLatePhone()) return;
@@ -733,7 +744,7 @@ function renderResult() {
     const firstName = esc(state.name || 'du');
 
     const summaryText = (() => {
-        if (gaps === 0) return `Gut aufgestellt, ${firstName}! Lass uns in 20 Minuten prüfen, ob die Beträge wirklich ausreichen.`;
+        if (gaps === 0) return `Gute Grundlage, ${firstName}. Ob deine BU-Rente die ${luecke.toLocaleString('de-DE')} € wirklich abdeckt und die Risikoleben-Summe noch zu Kredit und Kindern passt, prüfen wir in 20 Minuten.`;
         if (!buOk && !rlOk) return 'Fällt dein Einkommen weg, trägt deine Familie alles alleine. Kein Schutz im Leben, kein Schutz für danach. Im 20-Minuten-Gespräch zeige ich dir, was genau fehlt.';
         if (!buOk) return `Du bist für den Todesfall abgesichert – aber ${inc.net.toLocaleString('de-DE')} € Netto fallen weg, wenn du berufsunfähig wirst. Dieses Risiko wird oft unterschätzt.`;
         return 'Dein Einkommen ist geschützt – aber deine Familie hat keinen Schutz, falls dir etwas passiert. Das schauen wir uns gemeinsam an.';
@@ -749,13 +760,17 @@ function renderResult() {
             <p class="quiz-result-eyebrow">Dein Ergebnis, ${firstName}.</p>
             <h2 class="quiz-result-headline">
                 ${gaps === 0
-                    ? 'Du bist gut aufgestellt.'
+                    ? 'Beide Backups sind da. Passt die Höhe?'
                     : `Du hast ${gaps === 1 ? 'eine offene Lücke' : 'zwei offene Lücken'} in deiner Absicherung.`}
             </h2>
 
+            ${buOk ? `
+            <div class="quiz-result-gap-card quiz-result-gap-card--covered">
+                <p class="quiz-result-gap-label">So viel muss deine BU-Rente im Monat abdecken</p>
+                <p class="quiz-result-gap-amount">${luecke.toLocaleString('de-DE')} €</p>` : `
             <div class="quiz-result-gap-card">
                 <p class="quiz-result-gap-label">Monatliche Lücke bei Berufsunfähigkeit</p>
-                <p class="quiz-result-gap-amount">−${luecke.toLocaleString('de-DE')} €</p>
+                <p class="quiz-result-gap-amount">−${luecke.toLocaleString('de-DE')} €</p>`}
                 <p class="quiz-result-gap-compare">Grobe Schätzung: Staat zahlt ca. ${inc.staat.toLocaleString('de-DE')} € · dein Netto ca. ${inc.net.toLocaleString('de-DE')} € · deine echten Werte klären wir im Gespräch</p>
             </div>
 

@@ -1191,8 +1191,9 @@ h1, h2, h3 {
 
 .quiz-input.invalid {
     border-color: var(--crayon-red);
-    outline: none;
 }
+/* Fehlerhaftes Feld behält beim Fokus einen sichtbaren Ring */
+.quiz-input.invalid:focus { outline-color: var(--red-text); }
 
 .quiz-phone-wrap {
     display: flex;
@@ -1430,6 +1431,12 @@ h1, h2, h3 {
     padding: 20px 24px;
     margin-bottom: 24px;
 }
+/* BU vorhanden: kein rotes Alarmsignal, sondern der Betrag, den die BU tragen muss */
+.quiz-result-gap-card--covered {
+    background: var(--paper-sun);
+    border-color: var(--crayon-sun);
+}
+.quiz-result-gap-card--covered .quiz-result-gap-amount { color: var(--pencil); }
 
 .quiz-result-gap-compare {
     font-family: 'IBM Plex Mono', monospace;
@@ -2504,7 +2511,17 @@ h1, h2, h3 {
     border-radius: 999px;
 }
 .quiz-option:focus-visible { border-radius: 10px; }
+/* Gelb hat auf hellem Papier nur ~1,5:1 Kontrast – dort ist der Fokus Bleistift-Schwarz.
+   Gelb bleibt auf dunklen Flächen (Footer, aktiver Chip). */
+.btn:focus-visible,
+.tab-pill:focus-visible,
+.quiz-option:focus-visible,
+.quiz-btn-next:focus-visible,
+.jump-tab:focus-visible { outline-color: var(--pencil); }
 .footer :focus-visible { outline-color: var(--crayon-sun); }
+@media (max-width: 900px) {
+    .jump-tab[aria-current="true"]:focus-visible { outline-color: var(--crayon-sun); }
+}
 .quiz-step-title:focus,
 .quiz-result-headline:focus,
 .quiz-next-step:focus { outline: none; }
