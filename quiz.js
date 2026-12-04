@@ -321,7 +321,7 @@ function renderContact(step) {
                     <span>Ich bin einverstanden, dass backupyourlife mich per E-Mail und – falls angegeben – per Telefon zu meinem Ergebnis kontaktiert. Keine Weitergabe zu Werbezwecken. Widerruf jederzeit möglich.</span>
                 </label>
                 <span class="quiz-field-error" id="err-optin"></span>
-                <p class="quiz-privacy">Kein Spam. Nur dein Ergebnis. Datenschutz gemäß DSGVO.</p>
+                <p class="quiz-privacy">Kein Spam. Nur dein Ergebnis. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a></p>
 
                 <div class="quiz-nav">
                     <button class="quiz-btn-back" id="quiz-back" type="button">← Zurück</button>

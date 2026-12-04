@@ -13,7 +13,7 @@ Noch offen:
 
 | Was | Datei · Stelle | Was gebraucht wird |
 |---|---|---|
-| **Datenschutzerklärung** | Footer aller Seiten, FAQ „Was passiert mit meinen Daten?“ (Link führt noch auf `#`) | **Gesetzlich Pflicht.** Text erstellen (z. B. Generator/Anwalt) – muss netcup (Hosting), Telegram, monday.com, Google Fonts und „Löschung umgehend, wenn keine Beratung zustande kommt“ enthalten |
+| **Datenschutzerklärung** | `datenschutz.html`, verlinkt im Footer aller Seiten, FAQ, Check und Newsletter-Formular | **Erstellt (12/2026), vor Livegang rechtlich prüfen lassen.** Offene TODOs im Quelltext: Logfile-Dauer bei netcup, AV-Verträge (netcup, monday.com), Telegram-Drittland (Dubai), Google Fonts lokal hosten |
 | Berufshaftpflicht: Anschrift des Versicherers und räumlicher Geltungsbereich | `impressum.html` | Laut Versicherungsschein der Vermögensschadenhaftpflicht (Allianz) |
 | Erstinformations-PDF | dein eigenes PDF | Enthält noch die alte Anschrift (Vohenstrauß), info@daniel-schultes.de und die Honorar-Option. Die Website-Version nutzt Pullenreuth, mail@backupyourlife.de und „ausschließlich Provision“ – PDF bitte angleichen. Anschrift im Vermittlerregister prüfen. |
 | Beteiligungen über 10 % | `erstinformation.html` | Dein PDF enthält dazu keine Angabe. Prüfen, ob für dich eine Angabe nötig ist. |
