@@ -1275,6 +1275,20 @@ h1, h2, h3 {
     margin-top: 8px;
 }
 
+/* "Weiter" bleibt am unteren Rand sichtbar, auch wenn ein Hinweis die Frage verlängert */
+.quiz-step:not(.quiz-result-wrap) .quiz-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--paper);
+    padding: 12px 0;
+    margin-bottom: -12px;
+    box-shadow: 0 -12px 12px -8px var(--paper);
+}
+.quiz-insight { scroll-margin-bottom: 96px; }
+.quiz-btn-back { white-space: nowrap; }
+.quiz-nav { gap: 12px; }
+
 .quiz-btn-back {
     font-family: 'Bricolage Grotesque', sans-serif;
     font-size: 15px;

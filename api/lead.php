@@ -78,8 +78,8 @@ if ($type === 'termin' || $type === 'anruf') {
 }
 
 // ── Mappings ─────────────────────────────────────────────────────────────────
-$kinderMap    = ['1' => '1 Kind', '2' => '2 Kinder', '3p' => '3+ Kinder'];
-$einkommenMap = ['u3k' => 'bis 3.000 €', '3-5k' => '3.000–5.000 €', '5-8k' => '5.000–8.000 €', 'ue8k' => 'über 8.000 €'];
+$kinderMap    = ['1' => '1 Kind', '2' => '2 Kinder', '3p' => '3+ Kinder', 'erwartet' => 'erwartet 1. Kind'];
+$einkommenMap = ['u3k' => 'bis 3.000 €', '3-5k' => '3.000–5.000 €', '5-8k' => '5.000–8.000 €', 'ue8k' => 'über 8.000 €', 'keine' => 'keine Angabe'];
 $buMap        = ['eigene' => '✅ eigene BU', 'ag' => '⚠️ nur über AG', 'nein' => '❌ keine BU', 'weiss' => '❓ unbekannt'];
 $rlMap        = ['ja' => '✅ vorhanden', 'nein' => '❌ keine', 'weiss' => '❓ unbekannt'];
 
