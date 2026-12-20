@@ -13,48 +13,30 @@ Eine moderne Website für Versicherungsberatung mit Fokus auf die Perspektive de
 
 ```
 .
-├── index.html        # Hauptseite
-├── styles.css        # Design System & Styling
-├── script.js         # Interaktionen & Animationen
-├── README.md         # Diese Datei
-└── vercel.json       # Vercel Konfiguration
+├── index.html            # Hauptseite mit Backup-Check
+├── fragen.html           # Häufige Fragen
+├── ueber-uns.html        # Über mich
+├── notfallordner.html    # Familien-Notfallordner (ausfüllbar) + Newsletter
+├── impressum.html, datenschutz.html, erstinformation.html
+├── styles.css            # Design System & Styling
+├── script.js             # Interaktionen & Animationen
+├── quiz.js               # Backup-Check
+├── api/                  # PHP-Endpunkte (Lead per Telegram/monday.com, Newsletter über Brevo)
+└── .htaccess             # HTTPS, Zugriffsschutz, Caching
 ```
 
 ## Lokal entwickeln
 
-1. Dateien in einen Ordner kopieren
-2. Mit `python -m http.server 8000` starten (oder einen anderen lokalen Server)
-3. http://localhost:8000 öffnen
+1. Im Projektordner `python -m http.server 8000` starten (oder einen anderen lokalen Server)
+2. http://localhost:8000 öffnen
 
-## Auf Vercel deployen
+Die Formulare (`api/*.php`) brauchen PHP und eine `api/config.php` (Vorlage: `api/config.example.php`).
 
-### Option 1: Mit Vercel CLI (empfohlen)
+## Hosting
 
-```bash
-# Vercel CLI installieren (falls noch nicht geschehen)
-npm install -g vercel
+Die Seite läuft bei netcup und wird per `git pull` direkt aus diesem Repository ausgeliefert. Nach einem Merge in `main` auf dem Server `git pull` ausführen.
 
-# In den Projektordner wechseln
-cd "path/to/Backupyourlife Website"
-
-# Deployen
-vercel
-```
-
-### Option 2: Mit GitHub + Vercel Web Dashboard
-
-1. **GitHub Repository erstellen:**
-   ```bash
-   git remote add origin https://github.com/YOUR_USERNAME/backupyourlife-website.git
-   git branch -M main
-   git push -u origin main
-   ```
-
-2. **Auf Vercel deployen:**
-   - Vercel.com öffnen
-   - "New Project" klicken
-   - GitHub Repository auswählen
-   - Deployen (keine weitere Konfiguration nötig)
+Nach Änderungen an `styles.css`, `script.js` oder `quiz.js` die Versionsnummer (`?v=…`) in den HTML-Dateien erhöhen, weil Browser diese Dateien ein Jahr lang cachen.
 
 ## Design System
 
