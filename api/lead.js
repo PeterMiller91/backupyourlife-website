@@ -12,8 +12,8 @@ export default async function handler(req, res) {
         return res.status(500).json({ error: 'Missing env vars: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set in Vercel' });
     }
 
-    const kinderMap    = { '1': '1 Kind', '2': '2 Kinder', '3p': '3+ Kinder' };
-    const einkommenMap = { u3k: 'bis 3.000 €', '3-5k': '3.000–5.000 €', '5-8k': '5.000–8.000 €', ue8k: 'über 8.000 €' };
+    const kinderMap    = { '1': '1 Kind', '2': '2 Kinder', '3p': '3+ Kinder', erwartet: 'erwartet 1. Kind' };
+    const einkommenMap = { u3k: 'bis 3.000 €', '3-5k': '3.000–5.000 €', '5-8k': '5.000–8.000 €', ue8k: 'über 8.000 €', keine: 'keine Angabe' };
     const buMap        = { eigene: '✅ eigene BU', ag: '⚠️ nur über AG', nein: '❌ keine BU', weiss: '❓ unbekannt' };
     const rlMap        = { ja: '✅ vorhanden', nein: '❌ keine', weiss: '❓ unbekannt' };
 

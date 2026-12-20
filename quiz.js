@@ -55,6 +55,7 @@ const steps = [
             { value: '1',  label: '1 Kind' },
             { value: '2',  label: '2 Kinder' },
             { value: '3p', label: '3 oder mehr' },
+            { value: 'erwartet', label: 'Wir erwarten unser erstes Kind' },
         ],
     },
     {
@@ -64,17 +65,19 @@ const steps = [
         subtitle: 'Was verdienst du netto im Monat?',
         type: 'choice',
         options: [
-            { value: 'u3k',   label: 'bis 3.000 €',     sub: 'Grobe Schätzung: Staat zahlt ~775 €/Monat bei voller EM' },
-            { value: '3-5k',  label: '3.000 – 5.000 €', sub: 'Grobe Schätzung: Staat zahlt ~1.240 €/Monat bei voller EM' },
-            { value: '5-8k',  label: '5.000 – 8.000 €', sub: 'Grobe Schätzung: Staat zahlt ~2.015 €/Monat bei voller EM' },
-            { value: 'ue8k',  label: 'über 8.000 €',    sub: 'Grobe Schätzung: Staat zahlt ~2.790 €/Monat bei voller EM' },
+            { value: 'u3k',   label: 'bis 3.000 €' },
+            { value: '3-5k',  label: '3.000 – 5.000 €' },
+            { value: '5-8k',  label: '5.000 – 8.000 €' },
+            { value: 'ue8k',  label: 'über 8.000 €' },
+            { value: 'keine', label: 'Möchte ich nicht sagen', sub: 'Ich rechne dann mit einem typischen Familien-Netto' },
         ],
         insight: {
             always: true,
             type: 'warning',
             getText: (val) => {
-                const d = incomeMap[val];
+                const d = incomeOf(val);
                 const luecke = d.net - d.staat;
+                if (val === 'keine') return `<strong>Kein Problem.</strong> Bei einem typischen Netto von ${d.net.toLocaleString('de-DE')} € zahlt der Staat bei Berufsunfähigkeit grob geschätzt nur ca. <strong>${d.staat.toLocaleString('de-DE')} €/Monat</strong>. Lücke: <strong>−${luecke.toLocaleString('de-DE')} €/Monat</strong>.`;
                 return `<strong>Das bedeutet:</strong> Wirst du berufsunfähig, zahlt der Staat grob geschätzt nur ca. <strong>${d.staat.toLocaleString('de-DE')} €/Monat</strong>. Deine Lücke: <strong>−${luecke.toLocaleString('de-DE')} €/Monat</strong>.`;
             },
         },
@@ -83,13 +86,13 @@ const steps = [
         id: 'bu',
         meta: 'Schritt 3 von 5',
         title: 'Backup 1: Dein Einkommen.',
-        subtitle: 'Hast du eine eigene Berufsunfähigkeitsversicherung?',
+        subtitle: 'Bekommst du Geld, wenn du krank wirst und nicht mehr arbeiten kannst?',
         type: 'choice',
         cols: 1,
         options: [
-            { value: 'eigene', label: 'Ja – eigene BU-Versicherung',  sub: 'Nicht über den Arbeitgeber' },
+            { value: 'eigene', label: 'Ja – eigene Berufsunfähigkeitsversicherung', sub: 'Selbst abgeschlossen, nicht über den Arbeitgeber' },
             { value: 'ag',     label: 'Nur über den Arbeitgeber',      sub: 'Oft gedeckelt und an den Job gebunden' },
-            { value: 'nein',   label: 'Nein, keine BU-Versicherung' },
+            { value: 'nein',   label: 'Nein, so etwas habe ich nicht' },
             { value: 'weiss',  label: 'Weiß ich nicht' },
         ],
         insight: {
@@ -97,7 +100,7 @@ const steps = [
             type: 'warning',
             getText: (val) => {
                 if (val === 'ag')   return '<strong>Gut zu prüfen:</strong> Eine BU über den Arbeitgeber ist oft gedeckelt. Bei einem Jobwechsel kann der Schutz enden oder nur zu anderen Bedingungen weiterlaufen.';
-                if (val === 'nein') return '<strong>Offene Lücke:</strong> Ohne eigene BU bleibt dir nur die gesetzliche Erwerbsminderungsrente – und die gibt es voll erst, wenn du weniger als 3 Stunden täglich irgendeinen Job machen kannst. Je jünger und gesünder du bist, desto besser die Bedingungen.';
+                if (val === 'nein') return '<strong>Offene Lücke:</strong> Ohne eigene Berufsunfähigkeitsversicherung bleibt dir nur die gesetzliche Erwerbsminderungsrente – und die gibt es voll erst, wenn du weniger als 3 Stunden täglich irgendeinen Job machen kannst. Je jünger und gesünder du bist, desto besser die Bedingungen.';
                 return '<strong>Das solltest du klären:</strong> Viele glauben abgesichert zu sein – und sind es nicht. In 20 Minuten wissen wir es genau.';
             },
         },
@@ -106,12 +109,12 @@ const steps = [
         id: 'rl',
         meta: 'Schritt 4 von 5',
         title: 'Backup 2: Deine Familie.',
-        subtitle: 'Bist du für den Fall deines Todes abgesichert?',
+        subtitle: 'Bekommt deine Familie Geld, wenn dir etwas passiert?',
         type: 'choice',
         cols: 1,
         options: [
-            { value: 'ja',    label: 'Ja – ich habe eine Risikolebensversicherung' },
-            { value: 'nein',  label: 'Nein' },
+            { value: 'ja',    label: 'Ja – ich habe eine Lebensversicherung', sub: 'z. B. Risikolebensversicherung' },
+            { value: 'nein',  label: 'Nein, so etwas habe ich nicht' },
             { value: 'weiss', label: 'Weiß ich nicht' },
         ],
         insight: {
@@ -139,6 +142,9 @@ const incomeMap = {
     '5-8k': { net: 6500,  staat: 2015 },
     ue8k:   { net: 9000,  staat: 2790 },
 };
+
+// "Möchte ich nicht sagen" und fehlende Angabe: typisches Familien-Netto annehmen
+const incomeOf = (val) => incomeMap[val] || incomeMap['3-5k'];
 
 // ==================== DOM Refs ====================
 const overlay     = document.getElementById('quiz-overlay');
@@ -284,6 +290,8 @@ function showInsight(step, val) {
     const show = !!(step.insight.always || (step.insight.condition && step.insight.condition(val)));
     el.className = show ? `quiz-insight visible quiz-insight--${step.insight.type}` : 'quiz-insight';
     el.innerHTML = show ? step.insight.getText(val) : '';
+    // Auf kleinen Bildschirmen liegt der Hinweis sonst unter dem sichtbaren Bereich
+    if (show) requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
     return show;
 }
 
@@ -318,10 +326,10 @@ function renderContact(step) {
                 </div>
                 <label class="quiz-optin">
                     <input type="checkbox" id="quiz-optin" aria-describedby="err-optin" ${state.optin ? 'checked' : ''}>
-                    <span>Ich bin einverstanden, dass backupyourlife mich per E-Mail und – falls angegeben – per Telefon zu meinem Ergebnis kontaktiert. Keine Weitergabe zu Werbezwecken. Widerruf jederzeit möglich.</span>
+                    <span>Ja, schick mir mein Ergebnis per E-Mail und meld dich dazu bei mir. Anrufen nur, wenn ich oben meine Nummer eintrage. Keine Weitergabe, Widerruf jederzeit.</span>
                 </label>
                 <span class="quiz-field-error" id="err-optin"></span>
-                <p class="quiz-privacy">Kein Spam. Nur dein Ergebnis. Datenschutz gemäß DSGVO.</p>
+                <p class="quiz-privacy">Kein Spam. Nur dein Ergebnis. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a></p>
 
                 <div class="quiz-nav">
                     <button class="quiz-btn-back" id="quiz-back" type="button">← Zurück</button>
@@ -376,7 +384,7 @@ const validators = {
                     ok: el => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()) },
     'quiz-phone': { err: 'err-phone', msg: 'Bitte gib deine Nummer ohne +49 ein, z. B. 151 23456789.',
                     ok: el => !el.value.trim() || isPhone(el.value) },
-    'quiz-optin': { err: 'err-optin', msg: 'Damit ich dir dein Ergebnis erklären kann, brauche ich dein Einverständnis.',
+    'quiz-optin': { err: 'err-optin', msg: 'Damit ich dir dein Ergebnis schicken darf, brauche ich hier kurz dein Häkchen.',
                     ok: el => el.checked },
 };
 
@@ -408,7 +416,7 @@ async function sendLead(payload) {
 }
 
 function leadPayload() {
-    const inc = incomeMap[state.answers.einkommen] || { net: 4000, staat: 1240 };
+    const inc = incomeOf(state.answers.einkommen);
     const gaps = [state.answers.bu !== 'eigene', state.answers.rl !== 'ja'].filter(Boolean).length;
     return { name: state.name, email: state.email, phone: state.phone, answers: state.answers, luecke: inc.net - inc.staat, gaps };
 }
@@ -725,7 +733,7 @@ function bindNextStep() {
 }
 
 function renderResult() {
-    const inc    = incomeMap[state.answers.einkommen] || { net: 4000, staat: 1240 };
+    const inc    = incomeOf(state.answers.einkommen);
     const luecke = inc.net - inc.staat;
     const buOk   = state.answers.bu === 'eigene';
     const rlOk   = state.answers.rl === 'ja';
@@ -739,7 +747,7 @@ function renderResult() {
         return 'Dein Einkommen ist geschützt – aber deine Familie hat keinen Schutz, falls dir etwas passiert. Das schauen wir uns gemeinsam an.';
     })();
 
-    const kinderLabel = { '1': '1 Kind', '2': '2 Kinder', '3p': '3+ Kinder' }[state.answers.kinder] || '';
+    const kinderLabel = { '1': '1 Kind', '2': '2 Kinder', '3p': '3+ Kinder', erwartet: 'euer Baby' }[state.answers.kinder] || '';
     const pill = (ok) => ok
         ? `<span class="quiz-status-pill ok">${ICON.check} gesichert</span>`
         : `<span class="quiz-status-pill gap">${ICON.x} Lücke</span>`;
@@ -756,7 +764,7 @@ function renderResult() {
             <div class="quiz-result-gap-card">
                 <p class="quiz-result-gap-label">Monatliche Lücke bei Berufsunfähigkeit</p>
                 <p class="quiz-result-gap-amount">−${luecke.toLocaleString('de-DE')} €</p>
-                <p class="quiz-result-gap-compare">Grobe Schätzung: Staat zahlt ca. ${inc.staat.toLocaleString('de-DE')} € · dein Netto ca. ${inc.net.toLocaleString('de-DE')} € · deine echten Werte klären wir im Gespräch</p>
+                <p class="quiz-result-gap-compare">Grobe Schätzung: Staat zahlt ca. ${inc.staat.toLocaleString('de-DE')} € · ${state.answers.einkommen === 'keine' ? 'angenommenes' : 'dein'} Netto ca. ${inc.net.toLocaleString('de-DE')} € · deine echten Werte klären wir im Gespräch</p>
             </div>
 
             <div class="quiz-result-status">
