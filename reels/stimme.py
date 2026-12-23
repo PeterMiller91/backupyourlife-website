@@ -12,7 +12,9 @@ def zahl(n, ende=True):
     if n >= 20: return (EINS[n % 10] + 'und' if n % 10 else '') + ZEHN[n // 10]
     return 'eins' if n == 1 and ende else EINS[n]
 M = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.cache', 'modell') + '/'
-ERZAEHLER, KIND = 6, 0          # Stimmen 0–4 weiblich, 5–9 männlich
+# Stimmen 0–4 weiblich, 5–9 männlich. Tempo: kleiner = ruhiger. Kind wird zusätzlich höher gestimmt.
+ERZAEHLER, TEMPO = int(os.environ.get('STIMME', 5)), float(os.environ.get('TEMPO', 1.06))
+KIND, KIND_TEMPO, KIND_HOEHE = 1, .88, 1.28
 AUS = {'CHECK': 'Tscheck', 'ORDNER': 'Ordner', 'backupyourlife': 'Backup your life', 'BU': 'Be-U', '§': 'Paragraf', '≥': 'mindestens', 'Kita': 'Kieta', 'Väter': 'Fäter', 'Vätern': 'Fätern'}
 
 def sprich(t):
@@ -29,10 +31,10 @@ if __name__ == '__main__':
     tts = s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(supertonic=c, num_threads=1)))
     for j in {x['id']: x for x in jobs}.values():
         g = s.GenerationConfig(); g.num_steps = 12; g.extra = {'lang': 'de'}
-        g.sid, g.speed = (KIND, .92) if j['kind'] else (ERZAEHLER, 1.12)
+        g.sid, g.speed = (KIND, KIND_TEMPO) if j['kind'] else (ERZAEHLER, TEMPO)
         r = tts.generate(sprich(j['say']), g)
         import numpy as np
         a = np.array(r.samples, dtype=np.float32); laut = np.where(np.abs(a) > .012)[0]
         if len(laut): a = a[max(0, laut[0] - 1300):laut[-1] + 3000]
-        sf.write(os.path.join(ziel, j['id'] + '.wav'), a, int(r.sample_rate * (1.22 if j['kind'] else 1)))
+        sf.write(os.path.join(ziel, j['id'] + '.wav'), a, int(r.sample_rate * (KIND_HOEHE if j['kind'] else 1)))
     print(len(jobs), 'Sätze gesprochen')

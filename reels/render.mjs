@@ -9,7 +9,7 @@ const DIR = path.dirname(fileURLToPath(import.meta.url)), P = (...a) => path.joi
 for (const [f, n] of [['BricolageGrotesque-800', 'Bricolage Grotesque'], ['CaveatBrush', 'Caveat Brush'], ['IBMPlexMono-500', 'IBM Plex Mono']]) GlobalFonts.registerFromPath(P('fonts', f + '.ttf'), n);
 for (const f of ['engine/draw.js', 'engine/scenes.js', 'engine/reel.js', 'engine/sound.js', 'reels.js']) await import(P(f));
 const B = globalThis.BYL, R = globalThis.REELS, arg = process.argv.slice(2), opt = k => arg.includes('--' + k), FPS = 30;
-B.init(createCanvas); const out = P('ausgabe'), vdir = P('.cache/stimme'); fs.mkdirSync(out, { recursive: true }); fs.mkdirSync(vdir, { recursive: true });
+B.init(createCanvas); const out = P('ausgabe'), vdir = P(process.env.STIMME ? '.cache/stimme-' + process.env.STIMME : '.cache/stimme-neu'); fs.mkdirSync(out, { recursive: true }); fs.mkdirSync(vdir, { recursive: true });
 const days = arg.filter(a => !a.startsWith('--')).flatMap(a => a === 'alle' ? R.map(r => r.day) : a.includes('-') ? (([x, y]) => Array.from({ length: y - x + 1 }, (_, i) => x + i))(a.split('-').map(Number)) : [Number(a)]);
 if (!days.length) { console.log('Nutzung: node render.mjs 1 | 1-10 | alle  [--bilder] [--ohne-stimme] [--ohne-musik]'); process.exit(1); }
 const id = d => String(d).padStart(3, '0'), key = b => createHash('sha1').update((b.kind ? 'k:' : 'f:') + b.say.replace(/\*/g, '')).digest('hex').slice(0, 16);
