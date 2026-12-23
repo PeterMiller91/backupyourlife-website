@@ -130,10 +130,10 @@
   // Notfallordner füllt sich
   S.ordner = (D, t, d, o) => {
     const it = o.items || ['Kontakte', 'Verträge', 'Konten', 'Vollmachten'];
-    it.forEach((s, i) => { const t0 = .3 + i * Math.min(.9, (d - 1) / it.length), p = (t - t0) / .8; if (p <= 0) return; const q = inout(p), a = -8 + i * 6; D.at(lerp(i % 2 ? 1150 : -80, 540 + (i - (it.length - 1) / 2) * 40, q), lerp(780, 1090 - (it.length - i) * 61, q), 1, lerp(a * 4, a * .15, q), () => { D.paper(0, 60, 560, 420, { w: 8 }); D.text(s, 0, -119, 40, { max: 500 }); }); });
+    it.forEach((s, i) => { const t0 = .3 + i * Math.min(.9, Math.max(.6, d - 1.7) / it.length), p = (t - t0) / .8; if (p <= 0) return; const q = inout(p), a = -8 + i * 6; D.at(lerp(i % 2 ? 1150 : -80, 540 + (i - (it.length - 1) / 2) * 40, q), lerp(780, 1090 - (it.length - i) * 61, q), 1, lerp(a * 4, a * .15, q), () => { D.paper(0, 60, 560, 420, { w: 8 }); D.text(s, 0, -119, 40, { max: 500 }); }); });
     D.on(-.3, .7, () => { D.shape([[190, 1060], [890, 1060], [860, 1440], [220, 1440]], { fill: C.red, c: C.red, w: 12 }); D.shape(rect(330, 1150, 420, 170), { w: 9 }); D.text('Wenn Papa', 540, 1206, 58, { font: KID, c: C.sky }); D.text('ausfällt', 540, 1266, 58, { font: KID, c: C.sky }); });
   };
-  F.ordner = (o, d) => (o.items || [1, 2, 3, 4]).map((_, i, a) => [.4 + i * Math.min(.9, (d - 1) / a.length), 'blatt']);
+  F.ordner = (o, d) => (o.items || [1, 2, 3, 4]).map((_, i, a) => [.4 + i * Math.min(.9, Math.max(.6, d - 1.7) / a.length), 'blatt']);
 
   S.handy = (D, t, d, o) => {
     const m = o.m || 'check';

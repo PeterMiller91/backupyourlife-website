@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node render.mjs 1 2 3 | 1-10 | alle   → fertige MP4s in ausgabe/
-// Optionen: --bilder (nur Standbilder zur Kontrolle) · --ohne-stimme · --ohne-musik
+// Optionen: --bilder (nur Standbilder zur Kontrolle) · --cover (nur Titelbilder) · --ohne-stimme · --ohne-musik
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -25,9 +25,10 @@ if (!opt('ohne-stimme')) {
 for (const { r, beats } of jobs) {
   const voices = beats.map((b, i) => opt('ohne-stimme') ? null : wav(own(r.day, i) || path.join(vdir, key(b) + '.wav'))), tl = B.timeline(beats, voices.map(v => v && v.length / 44100)), T = B.total(tl), cv = createCanvas(B.W, B.H), cx = cv.getContext('2d');
   if (opt('bilder')) { const w = 270, h = 480, sh = createCanvas(w * tl.length, h), sx = sh.getContext('2d'); tl.forEach((b, i) => { B.frame(cx, r, tl, b.t0 + b.dur * (b.cta ? .85 : .82)); sx.drawImage(cv, i * w, 0, w, h); }); fs.writeFileSync(path.join(out, `bilder-${id(r.day)}.png`), sh.toBuffer('image/png')); console.log(id(r.day), T.toFixed(1) + 's'); continue; }
+  B.frame(cx, r, tl, tl[0].dur * .85); fs.writeFileSync(path.join(out, `cover-${id(r.day)}.jpg`), cv.toBuffer('image/jpeg', 82)); if (opt('cover')) continue;
   const a = B.mix(tl, r.day, voices, { musik: !opt('ohne-musik') }), af = path.join(out, `.${id(r.day)}.f32`); fs.writeFileSync(af, Buffer.from(a.buffer));
-  const file = path.join(out, `reel-${id(r.day)}.mp4`), ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${B.W}x${B.H}`, '-r', FPS, '-i', '-', '-f', 'f32le', '-ar', '44100', '-ac', '1', '-i', af, '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-pix_fmt', 'yuv420p', '-threads', '1', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=9', '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', file], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const file = path.join(out, `reel-${id(r.day)}.mp4`), ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${B.W}x${B.H}`, '-r', FPS, '-i', '-', '-f', 'f32le', '-ar', '44100', '-ac', '1', '-i', af, '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-pix_fmt', 'yuv420p', '-threads', '1', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=9', '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', file], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((ok, no) => ff.on('close', c => c ? no(new Error('ffmpeg ' + c)) : ok())), t0 = Date.now(), N = Math.floor(T * FPS);
-  for (let f = 0; f < N; f++) { B.frame(cx, r, tl, f / FPS); if (f === 0) fs.writeFileSync(path.join(out, `cover-${id(r.day)}.jpg`), cv.toBuffer('image/jpeg', 82)); if (!ff.stdin.write(Buffer.from(cv.data()))) await new Promise(k => ff.stdin.once('drain', k)); }
+  for (let f = 0; f < N; f++) { B.frame(cx, r, tl, f / FPS); if (!ff.stdin.write(Buffer.from(cv.data()))) await new Promise(k => ff.stdin.once('drain', k)); }
   ff.stdin.end(); await done; fs.unlinkSync(af); console.log(id(r.day), r.titel, T.toFixed(1) + 's', (fs.statSync(file).size / 1e6).toFixed(1) + ' MB', ((Date.now() - t0) / 1000).toFixed(0) + 's Rechenzeit');
 }

@@ -17,6 +17,7 @@ node render.mjs alle     # alle 100
 |---|---|
 | `--bilder` | nur Standbilder zur Kontrolle |
 | `--ohne-stimme` | ohne Sprecher |
+| `--cover` | nur Titelbilder |
 | `--ohne-musik` | ohne Musik, wenn du in Instagram einen Trend-Sound nimmst |
 
 ## Deine eigene Stimme
