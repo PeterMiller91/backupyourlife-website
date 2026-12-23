@@ -1,0 +1,6 @@
+node_modules/
+ausgabe/
+.cache/
+stimme/*
+!stimme/.gitkeep
+__pycache__/

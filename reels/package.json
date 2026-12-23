@@ -1,0 +1,1 @@
+{ "name": "backupyourlife-reels", "private": true, "type": "module", "scripts": { "setup": "bash setup.sh", "reel": "node render.mjs" }, "dependencies": { "@napi-rs/canvas": "^1.2.1" } }
