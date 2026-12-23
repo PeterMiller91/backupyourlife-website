@@ -33,6 +33,16 @@ Bei eigener Stimme nimm in der Caption „Stimme: KI.“ heraus.
 Alle Skripte stehen in `reels.js`. `*Wort*` bekommt den gelben Marker, `k:` am Satzanfang spricht das Kind.
 Die Szenen stehen in `engine/scenes.js`.
 
+## 10 Reels in 10 Stilen
+
+Ohne Sprecher, mit eigener Musik je Stil: Typografie, 3D-Blöcke, Papier, Bauhaus, 8-Bit, Chat, Daten, Fallblatt, Comic, Linie.
+
+- `node stile/render.mjs alle` oder `node stile/render.mjs 5 9` (Videos in `ausgabe/stile/`)
+- `--bilder` macht nur eine Übersicht mit Standbildern
+- Stile: `stile/a.js`, `stile/b.js` · Musik: `stile/ton.js` · Texte und Seite: `stile/seite.html`
+
+Schriften in `fonts/`: Open Font License.
+
 ## Aufbau
 
 | Datei | Inhalt |
