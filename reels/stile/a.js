@@ -19,13 +19,13 @@ export const typo = {
 };
 
 // ---------- 2 · Isometrische 3D-Blöcke ----------
-const K = .866, iso = (x, y, z, cy) => [540 + (x - y) * K, cy + (x + y) * .5 - z];
-const quader = (c, x, y, z, a, b, h, col, cy, lab, lc = C.white) => {
+export const K = .866, iso = (x, y, z, cy) => [540 + (x - y) * K, cy + (x + y) * .5 - z];
+export const quader = (c, x, y, z, a, b, h, col, cy, lab, lc = C.white) => {
   const p = (i, j, k) => iso(x + i * a, y + j * b, z + k * h, cy);
   poly(c, [p(0, 1, 0), p(1, 1, 0), p(1, 1, 1), p(0, 1, 1)], col); poly(c, [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)], mix(col, C.ink, .28)); poly(c, [p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)], mix(col, C.white, .28));
   if (lab) { const [ox, oy] = p(0, 1, 1); c.save(); c.transform(K, .5, 0, 1, ox, oy); txt(c, lab, a / 2, h / 2 + 4, h * .52, { f: 'Bricolage Grotesque', w: 800, col: lc, max: a * .86 }); c.restore(); }
 };
-const haus3 = (c, z, cy, licht) => { const A = 210, o = 85; quader(c, o, o, z, A, A, 130, C.white, cy); const q = (i, j, k) => iso(o + i * A, o + j * A, z + 130 + k * 120, cy); const e = -.1, f = 1.1;
+export const haus3 = (c, z, cy, licht) => { const A = 210, o = 85; quader(c, o, o, z, A, A, 130, C.white, cy); const q = (i, j, k) => iso(o + i * A, o + j * A, z + 130 + k * 120, cy); const e = -.1, f = 1.1;
   poly(c, [q(e, f, 0), q(f, f, 0), q(f, .5, 1), q(e, .5, 1)], C.red); poly(c, [q(1, 0, 0), q(1, 1, 0), q(1, .5, 1)], mix(C.white, C.ink, .2)); poly(c, [q(e, f, 0), q(f, f, 0), q(f, .5, 1), q(e, .5, 1)], C.red);
   const w = (x, y, b, h, col) => { const [ox, oy] = iso(o, o + A, z + 130, cy); c.save(); c.transform(K, .5, 0, 1, ox, oy); c.fillStyle = col; c.fillRect(x, y, b, h); c.restore(); }; w(28, 40, 52, 90, C.brown); w(115, 40, 60, 52, licht); };
 const BL = [['WOHNEN', C.red], ['ESSEN', C.white, C.ink], ['KITA', C.green], ['URLAUB', C.sky]];
@@ -98,12 +98,12 @@ export const bauhaus = {
 
 // ---------- 5 · 8-Bit-Spiel ----------
 const PAL = { r: C.red, b: C.sky, k: C.ink, s: '#F6D2B0', h: C.brown, w: C.white, y: C.sun, g: C.green, p: C.pink, o: '#E0A800' };
-const SP = {
+export const SP = {
   p1: ['...hhhhh..', '..hhhhhhh.', '..hsssks..', '..ssssss..', '...ssss...', '..bbbbb...', '.bbbbbbb..', 's.bbbbb.s.', '..bbbbb...', '..kk.kk...', '.kk...kk..', '.kk....kk.'], p2: ['...hhhhh..', '..hhhhhhh.', '..hsssks..', '..ssssss..', '...ssss...', '..bbbbb...', '..bbbbbb..', '.sbbbbbs..', '..bbbbb...', '...kkk....', '...kkk....', '...kkkk...'],
   k: ['..yyyy..', '.yyyyyy.', '.ysksky.', '.yssssy.', '...pp...', '..pppp..', '.spppps.', '..pppp..', '..k..k..'], m: ['.oooo.', 'oyyyyo', 'oywwyo', 'oywyyo', 'oyyyyo', '.oooo.'], m2: ['..oo..', '..yy..', '..yw..', '..yw..', '..yy..', '..oo..'], h: ['.rr.rr.', 'rrrrrrr', 'rrwrrrr', '.rrrrr.', '..rrr..', '...r...'], b: ['kkkkkkkkkkkk', 'kyyyyyyyyyyk', 'kyykkkkkkyyk', 'kyyyyyyyyyyk', 'kkkkkkkkkkkk'],
 };
-const spr = (c, n, x, y, g = 1) => SP[n].forEach((z, j) => [...z].forEach((q, i) => { if (PAL[q]) { c.fillStyle = PAL[q]; c.fillRect(Math.round(x) + i * g, Math.round(y) + j * g, g, g); } }));
-let klein; const px = (c, s, x, y, col = C.white, z = 8, al = 'center') => { c.font = `400 ${z}px "Press Start 2P"`; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = col; const m = s.length * z, l = Math.round(al === 'center' ? x - m / 2 : x), e = z / 8; y = Math.round(y); c.fillText(s.replaceAll('Ü', 'U'), l, y); [...s].forEach((q, i) => { if (q === 'Ü') { c.fillRect(l + i * z + e, y - 9 * e, 2 * e, e); c.fillRect(l + i * z + 4 * e, y - 9 * e, 2 * e, e); } }); };
+export const spr = (c, n, x, y, g = 1) => SP[n].forEach((z, j) => [...z].forEach((q, i) => { if (PAL[q]) { c.fillStyle = PAL[q]; c.fillRect(Math.round(x) + i * g, Math.round(y) + j * g, g, g); } }));
+let klein; export const px = (c, s, x, y, col = C.white, z = 8, al = 'center') => { c.font = `400 ${z}px "Press Start 2P"`; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = col; const m = s.length * z, l = Math.round(al === 'center' ? x - m / 2 : x), e = z / 8; y = Math.round(y); c.fillText(s.replaceAll('Ü', 'U'), l, y); [...s].forEach((q, i) => { if (q === 'Ü') { c.fillRect(l + i * z + e, y - 9 * e, 2 * e, e); c.fillRect(l + i * z + 4 * e, y - 9 * e, 2 * e, e); } }); };
 export const pixel = (leinwand) => ({
   id: 'pixel', titel: 'Papa Quest, Level 36', stil: '8-Bit-Videospiel', T: 17.5, musik: { bpm: 140, akk: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]], sp: { chip: ['0.1.2.1.3.2.1.2.', 12, .22], chip2: ['3...2...4...3...', 12, .12], chipbass: ['0.0.2.0.0.0.2.0.', -12, .3] }, dr: { hat: ['..x...x...x...x.', .3], snare: ['....x.......x...', .25] }, still: [[6.3, 11.3]] },
   sfx: [[1.7, 'sieg', .6], [2.7, 'muenze'], [3.05, 'muenze'], [3.4, 'muenze'], [3.75, 'sprung'], [4.3, 'muenze'], [4.65, 'muenze'], [5, 'muenze'], [6.2, 'fall', 1.3], [7.2, 'aus', 1.3], [9.7, 'tast'], [10, 'tast'], [10.4, 'muenze'], [11.4, 'klotz'], [11.6, 'klotz'], [11.8, 'klotz'], [12, 'klotz'], [13.6, 'sieg', 1.4], ...ctaTon(14.8)],

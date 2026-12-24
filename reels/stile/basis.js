@@ -29,3 +29,14 @@ export const cta = (c, t, o = {}) => {
   const q = out(seg(t, 1.0, 1.4)); if (q > 0) { c.save(); c.globalAlpha = q; txt(c, U('Schreib es in die Kommentare'), 540, 1235, 58 * s, { f, w, col: fg, max: 860 }); txt(c, U('oder Link in der Bio'), 540, 1318, 50 * s, { f, w, col: fg, max: 860 }); txt(c, word === 'CHECK' ? 'Kostenlos · 5 Minuten · ein Nein reicht' : 'Gratis · ohne Anmeldung', 540, 1405, 34, { f: 'IBM Plex Mono', w: 500, col: fg }); c.restore(); }
 };
 export const ctaTon = t => [[t + .1, 'plopp'], [t + .25, 'plopp'], [t + .6, 'wumm'], ...[0, 1, 2, 3, 4].map(i => [t + .98 + i * .11, 'tast']), [t + 1.6, 'ding']];
+
+// Klarer Aufruf für lange Reels (ca. 5 s): was tun, was kommt, was kostet es.
+export const cta2 = (c, t, o = {}) => {
+  const { word = 'CHECK', f = 'Bricolage Grotesque', w = 800, fg = C.ink, box = C.white, wc = C.sky, line = C.ink, up = false, r = 36, dann = ['Ich schick dir den Link.', 'In 5 Minuten kennst du', 'eure Lücke in Euro.'], klein = 'Kostenlos · oder Link in der Bio' } = o, U = x => up ? x.toUpperCase() : x;
+  logo(c, fg, 250, seg(t, 0, .3)); const a = back(seg(t, 0, .35)); if (a > 0) at(c, 540, 470, a, 0, () => txt(c, U('Schreib jetzt'), 0, 0, 124, { f, w, col: fg, max: 880 }));
+  const p = back(seg(t, .35, .75)), puls = 1 + .035 * Math.max(0, Math.sin((t - 2.6) * 5)) * (t > 2.6 ? 1 : 0); if (p > 0) at(c, 540, 760, p * puls, -2, () => { rr(c, -410, -165, 820, 300, r, box, line, 12); poly(c, [[-200, 130], [-120, 130], [-225, 232]], box); poly(c, [[-202, 136], [-225, 232], [-118, 136]], null, line, 12, false); const n = Math.floor(clamp((t - .8) / .11, 0, word.length)); txt(c, word.slice(0, n) + (n < word.length ? '|' : ''), 0, -10, 210, { f, w, col: wc, max: 720 }); });
+  const q = back(seg(t, 1.35, 1.7)); if (q > 0) at(c, 540, 1060, q, 0, () => txt(c, U('in die Kommentare.'), 0, 0, 96, { f, w, col: fg, max: 880 }));
+  dann.forEach((z, i) => { const k = out(seg(t, 2 + i * .3, 2.35 + i * .3)); if (k > 0) { c.save(); c.globalAlpha *= k; txt(c, z, 540, 1205 + i * 78 + (1 - k) * 30, 60, { f, w, col: fg, max: 860 }); c.restore(); } });
+  const k = out(seg(t, 3, 3.3)); c.save(); c.globalAlpha *= k; txt(c, klein, 540, 1465, 38, { f: 'IBM Plex Mono', w: 500, col: fg }); c.restore();
+};
+export const cta2Ton = t => [[t + .05, 'plopp'], [t + .4, 'wumm'], ...[0, 1, 2, 3, 4].map(i => [t + .82 + i * .11, 'tast']), [t + 1.4, 'ding'], [t + 2, 'plopp', .6], [t + 2.3, 'plopp', .6], [t + 2.6, 'plopp', .6]];
