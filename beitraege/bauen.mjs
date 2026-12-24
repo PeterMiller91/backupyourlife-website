@@ -3,12 +3,25 @@
 // node bauen.mjs 3 17     → nur diese Beiträge
 // node bauen.mjs --bogen  → zusätzlich Kontaktbögen zur Kontrolle
 import fs from 'node:fs'; import { createCanvas, loadImage } from '../reels/node_modules/@napi-rs/canvas/index.js';
-import KA from './karussells.js'; import EI from './einzel.js'; import { beitrag, warn, W, H } from './zeichner.mjs';
+import KA from './karussells.js'; import EI from './einzel.js'; import DR from './drama.js'; import { beitrag, warn, W, H } from './zeichner.mjs';
 const A = process.argv.slice(2), nur = A.filter(a => /^\d+$/.test(a)).map(Number), out = new URL('./ausgabe/', import.meta.url), id = n => String(n).padStart(3, '0'); fs.mkdirSync(out, { recursive: true });
 if (KA.length !== 50 || EI.length !== 50) throw Error(`Karussells ${KA.length}, Einzelbilder ${EI.length}`);
 // Karussells nach Art mischen, damit nie zwei gleiche Arten oder Farben direkt aufeinander folgen
-const roh = Array.from({ length: 100 }, (_, i) => (i % 2 ? EI : KA)[i >> 1]);
-export const P = roh.map(([art, farbe, titel, cta, text, f], i) => ({ nr: i + 1, form: i % 2 ? 'einzel' : 'karussell', art, farbe, titel, cta, text, folien: i % 2 ? [f] : f }));
+// Die 10 dramatischen Beiträge ersetzen diese Plätze (Platz: Nummer in drama.js), höchstens zwei in sieben Beiträgen. Zeile löschen = alter Beitrag ist zurück
+const TAUSCH = {
+  10: 9, // Mein Papa konnte alles außer …
+  22: 4, // Handyversicherung ja, Einkommen nein
+  27: 3, // Die Evolution des Papas
+  35: 1, // Papa-Prioritäten, ehrlich sortiert
+  46: 5, // Was hast du heute repariert?
+  52: 2, // Lerche oder Eule?
+  59: 7, // 5 Fragen fürs Sofa
+  67: 6, // Was Kinder später wirklich erinnern
+  78: 10, // Reste vom Kinderteller
+  93: 8, // 30 Tage, 4 kleine Aufgaben
+};
+const roh = Array.from({ length: 100 }, (_, i) => { const d = TAUSCH[i + 1] && DR[TAUSCH[i + 1] - 1]; if (d && Array.isArray(d[5][0]) !== (i % 2 === 0)) throw Error(`Platz ${i + 1}: falsches Format`); return d || (i % 2 ? EI : KA)[i >> 1]; });
+export const P = roh.map(([art, farbe, titel, cta, text, f], i) => ({ nr: i + 1, form: i % 2 ? 'einzel' : 'karussell', art, farbe: farbe.replace('!', ''), fest: farbe.endsWith('!'), titel, cta, text, folien: i % 2 ? [f] : f }));
 const ZU = { check: '👉 Kommentiere CHECK, dann schick ich dir den Link. In 5 Minuten siehst du eure Lücke in Euro. Kostenlos, ein Nein reicht.', ordner: '👉 Kommentiere ORDNER, dann schick ich dir die Vorlage für euren Notfallordner. Kostenlos.', frage: '💬 Schreib es in die Kommentare, ich antworte.', speichern: '🔖 Speicher dir das für später. Eure Lücke in Euro zeigt dir der Link in der Bio.', teilen: '📲 Schick das jemandem, der es gebrauchen kann.' };
 const TAG = { lead: '#backupyourlife #papa #familienfinanzen #absicherung #berufsunfähigkeit', talk: '#backupyourlife #papa #papaleben #papasein #familienleben', polar: '#backupyourlife #papa #vatersein #elternalltag #familiengeld' };
 const D = P.map(p => ({ nr: p.nr, form: p.form, art: p.art, titel: p.titel, cta: p.cta, n: p.folien.length, caption: [p.text, ZU[p.cta], ...(p.art === 'talk' ? [] : ['Allgemeine Information, keine individuelle Beratung. Zahlen im Bild sind Beispielwerte.']), TAG[p.art]].join('\n\n') }));

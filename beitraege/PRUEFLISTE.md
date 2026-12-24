@@ -16,6 +16,8 @@ Diese Aussagen stehen so nicht auf der Website und sind nicht gegen Gesetzestext
 | 29 | Selbstständige: keine Lohnfortzahlung, Krankengeld nur mit Wahl |
 | 25, 23 | Höhe und Zweck der Risikolebensversicherung |
 | 1 | 1,2 Mio. €: 3.400 € netto von 36 bis 67, ohne Erhöhung |
+| 93 | „Zwei Väter“: vereinfacht gerechnet, 1.400 € Lücke gegen 1.500 € BU-Rente im 20. Monat |
+| 27 | Streich-Spiel: 3.900 € Kosten, 2.500 € Einnahmen, 1.400 € Lücke |
 | 39, 55, 96 | Deine Vergütung, „Ein Nein reicht, kein Nachtelefonieren“, Hilfe beim Leistungsantrag. Stimmt das so für dich? |
 | 87 | Deine Krebsgeschichte in Ich-Form (2022, 2024, 2025, 2026). Bitte Wort für Wort prüfen |
 

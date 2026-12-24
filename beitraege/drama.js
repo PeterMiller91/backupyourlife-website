@@ -9,7 +9,7 @@ export default [
   ['x', 'ordner', 'Schreib es ihr *heute* auf.']]],
 ['polar', 'sun', 'Raucher oder Marathonläufer?', 'frage', 'Der Raucher zahlt mehr Beitrag und lebt riskanter. Aber seine Familie bekommt Geld, wenn er ausfällt. Der Läufer verlässt sich auf seine Form. Wer ist der verantwortungsvollere Papa? Begründe es.',
   ['ab', 'Wer ist der verantwortungsvollere Papa?', 'Raucher. Gut abgesichert.', 'Marathonläufer. Null Absicherung.', 'schirm', 'herz']],
-['talk', 'red!', 'Das härteste Spiel für Eltern', 'check', 'Runde 3 ist die, bei der es still wird. Was streicht ihr zuerst? Spielt es heute Abend zu zweit und schreib mir, wo ihr gestritten habt.', [
+['lead', 'red!', 'Das härteste Spiel für Eltern', 'check', 'Runde 3 ist die, bei der es still wird. Was streicht ihr zuerst? Spielt es heute Abend zu zweit und schreib mir, wo ihr gestritten habt.', [
   ['d', 'Du musst|*1.400 €*|streichen.|*Jetzt.*', 'Das härteste Spiel für Eltern'],
   ['k', 'Dein Gehalt ist weg. *Ihr habt 2.500 €.*', [['Miete', '1.400 €'], ['Essen', '900 €'], ['Kita', '400 €'], ['Auto', '450 €'], ['Alles andere', '750 €']], ['Ihr braucht', '3.900 €'], 'Was fliegt raus?', 'Beispielwerte'],
   ['z', '650 €', 'fehlen noch. Obwohl Urlaub, Verein, Kleidung und Geschenke schon weg sind.', 'Beispielwerte', 'Runde 1'],
