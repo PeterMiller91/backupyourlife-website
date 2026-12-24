@@ -103,7 +103,7 @@ const K = {
   // Drama: [d, 'ZEILE|ZEILE|*ZEILE*', Aufruf oder Unterzeile] jede Zeile füllt die ganze Breite
   d(c, g, [, s, sub], S) {
     const w = W - 96, L = s.split('|').map(q => { const m = q.startsWith('*'), t = q.replaceAll('*', '').replace(/ €/g, '\u00a0€'); font(c, HEAD, 100); return { t, m, z: Math.min(400, (w - (m ? 40 : 0)) / c.measureText(t).width * 100) }; });
-    const e = sub ? 1090 : 1190, sum = L.reduce((a, q) => a + q.z * (q.m ? 1.06 : .92), 0), k = Math.min(1, (e - 60) / sum); let y = 60 + Math.max(0, (e - 60 - sum * k) / 2); c.textAlign = 'left'; c.textBaseline = 'middle';
+    const o = S.n > 1 ? 136 : 60, e = sub ? 1090 : 1190, sum = L.reduce((a, q) => a + q.z * (q.m ? 1.06 : .92), 0), k = Math.min(1, (e - o) / sum); let y = o + Math.max(0, (e - o - sum * k) / 2); c.textAlign = 'left'; c.textBaseline = 'middle';
     for (const q of L) { const z = q.z * k, h = z * (q.m ? 1.06 : .92); font(c, HEAD, z); if (q.m) { box(c, 48, y + z * .02, c.measureText(q.t).width + 40, z * 1.02, z * .07, g.mk); c.fillStyle = g.mf; } else c.fillStyle = g.fg; c.fillText(q.t, 48 + (q.m ? 20 : 0), y + h / 2 + z * .03); y += h; }
     if (sub) T(c, sub, M, 1100, IN, 110, { f: FETT, size: 46, min: 30, va: 'mid', col: g.ak }); logo(c, g); if (S.n > 1) { if (S.i) punkte(c, g, S.i, S.n); else { one(c, 'Wischen', 700, 1262, 42, { f: FETT, w: 190, col: g.fg }); pfeil(c, 908, 1262, g.ak); } }
   },
