@@ -67,3 +67,14 @@ Schriften in `fonts/`: Open Font License.
 Die Videos liegen nicht in Git. `.htaccess` und `.vercelignore` halten diesen Ordner von der Website fern.
 
 Stimme: Supertonic 3 (Code MIT, Modell OpenRAIL-M).
+
+## 50 Erklär-Reels mit Diagrammen (ohne Figuren)
+
+Wachsmalstift-Diagramme in `skizze/`: `szenen.js` (24 Diagrammtypen), `skripte.js` (Texte), `serie.js` (Montage und Ton), `studio.html` (Seite).
+
+```bash
+node stile/render.mjs --skizze 7           # Reel 7
+node stile/render.mjs --skizze 7 --reihe   # nur Standbilder
+bash skizze/alles.sh                       # alle 50
+node skizze/texte.mjs                      # Bildtexte und Vorschaubilder
+```

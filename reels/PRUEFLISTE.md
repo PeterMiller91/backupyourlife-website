@@ -23,3 +23,24 @@ Diese Aussagen stehen so nicht auf der Website. Als Makler haftest du dafür. Et
 | 7 | Deine Krebsgeschichte, erzählt in dritter Person. Bitte Wort für Wort prüfen. |
 
 Rechenbeispiele sind im Bild als Beispielwerte markiert.
+
+## 50 Erklär-Reels (Diagramme)
+
+| Reel | Aussage |
+|---|---|
+| 2 | Ursachen, gerundet: Psyche und Nerven 36 %, Bewegungsapparat 18 %, Krebs 17 %, Unfall 7 % (Morgen & Morgen 2025, aus Artikeln übernommen, nicht aus dem Originalbericht) |
+| 5 | Neue volle Erwerbsminderungsrente rund 1.100 € im Schnitt (2025, aus Presseberichten zu DRV-Zahlen) |
+| 3, 7, 28, 31 | 6 Wochen Lohn, danach höchstens 72 Wochen Krankengeld, dann eventuell Arbeitslosengeld (Nahtlosigkeit) |
+| 9 | Berufsgenossenschaft: Arbeit, Arbeitsweg, Berufskrankheiten. Freizeit nicht |
+| 13 | Krankengeld: 70 % brutto, höchstens 90 % netto, danach rund 12 % Beiträge |
+| 15 | „1 von 4 wird berufsunfähig“: Faustzahl der Branche |
+| 20 | BU leistet meist ab 50 % und voraussichtlich 6 Monaten |
+| 21 | Notvertretung für Ehepaare nur Gesundheit, höchstens 6 Monate (§ 1358 BGB) |
+| 23 | Elterngeld rund 65 % vom Netto |
+| 25 | Halbwaisenrente 10 % plus Zuschlag |
+| 27 | BU „oft für etwa so viel“ wie 105 € im Monat. Passt das zu deinen Tarifen? |
+| 33 | Große Witwenrente 55 %, kleine 25 % und meist 24 Monate |
+| 39 | Kein gesetzlicher Berufsschutz für nach dem 1.1.1961 Geborene |
+| 46 | Zusage in deinem Namen: keine Nachtanrufe, kein Haustürbesuch, keine Kosten |
+| 49 | Ohne Testament und Ehevertrag: Ehefrau 1/2, zwei Kinder je 1/4 |
+| 50 | Nachversicherung oft innerhalb von 6 Monaten ohne neue Gesundheitsfragen |
