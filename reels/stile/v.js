@@ -45,12 +45,12 @@ export const iso2 = {
 };
 
 // ---------- Chat · Firmen-BU ----------
-export const chatReel = ({ id = 'chat', titel, hook, name, farbe = C.red, msgs, tipp, karte, ab, ctaAb, T, note = 'Beispielchat' }) => ({
+export const chatReel = ({ id = 'chat', titel, hook, name, farbe = C.red, msgs, tipp, karte, ab, ctaAb, T, note = 'Beispielchat', cta, grund = C.sun, musik }) => ({
   id, titel, T, musik: { bpm: 92, swing: .3, akk: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]], sp: { epiano: ['*.....*...*.....', 0, .1], bass: ['0.....0...2.....', -12, .45] }, dr: { kick: ['x.......x.x.....', .5], rim: ['....x.......x...', .6], shaker: ['x.x.x.x.x.x.x.x.', .3] } },
   sfx: [[.02, 'nachricht'], ...msgs.slice(1).map(([a, w]) => [a, w === 'm' ? 'nachricht' : 'plopp', w === 'm' ? 1 : .8]), [ab, 'wumm', 1.3], ...karte.z.map((_, i) => [ab + .7 + i * .75, 'tast', 1.4]), ...cta2Ton(ctaAb)],
   draw(c, t) {
-    if (t > ctaAb) { bg(c, C.sun); return cta2(c, t - ctaAb); }
-    bg(c, C.sun); logo(c); hook.forEach((s, i) => txt(c, s, 540, 345 + i * 100, 92, { ...B8, max: 960, col: i ? C.red : C.ink }));
+    if (t > ctaAb) { bg(c, grund); return cta2(c, t - ctaAb, cta); }
+    bg(c, grund); logo(c); hook.forEach((s, i) => txt(c, s, 540, 345 + i * 100, 92, { ...B8, max: 960, col: i ? C.red : C.ink }));
     c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 40; c.shadowOffsetY = 16; rr(c, 90, 530, 900, 1500, 60, C.ink); c.restore(); c.save(); c.beginPath(); c.roundRect(108, 548, 864, 1500, 46); c.clip(); c.fillStyle = mix(C.sky, C.white, .88); c.fillRect(108, 548, 864, 1500);
     const F = 56, zeilen = s => { c.font = `500 ${F}px "Inter"`; const z = ['']; for (const w of s.split(' ')) { const n = (z.at(-1) + ' ' + w).trim(); if (c.measureText(n).width > 600) z.push(w); else z[z.length - 1] = n; } return z; };
     let y = 720, pos = [], ziel = 0, v = 0; for (const [a, w, s] of msgs) { const z = zeilen(s), h = z.length * 70 + 52; pos.push({ a, w, z, y, h }); y += h + 26; const ub = Math.max(0, y - 1570); v += (ub - ziel) * out(seg(t, a, a + .35)); ziel = ub; }

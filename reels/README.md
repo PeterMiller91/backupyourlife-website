@@ -1,8 +1,8 @@
 # Reel-Studio
 
-100 gezeichnete Erklär-Reels für backupyourlife. Alles läuft lokal: Bilder, Stimme, Geräusche, Musik. Keine Abos, keine Lizenzkosten.
+100 kurze Reels für backupyourlife. Alles läuft lokal: Bilder, Geräusche, Musik. Keine Abos, keine Lizenzkosten.
 
-## Loslegen
+## Alte Cartoon-Reels mit Stimme
 
 Du brauchst Node 20+, Python 3.10+ und ffmpeg.
 
@@ -32,6 +32,17 @@ Bei eigener Stimme nimm in der Caption „Stimme: KI.“ heraus.
 
 Alle Skripte stehen in `reels.js`. `*Wort*` bekommt den gelben Marker, `k:` am Satzanfang spricht das Kind.
 Die Szenen stehen in `engine/scenes.js`.
+
+## Die 100 Reels
+
+20 bis 25 Sekunden, sieben Stile im Wechsel, Musik statt Sprecher. Aufbau: Hook, Geschichte, Auflösung, 5 Sekunden Aufruf.
+
+1. Texte ändern: `stile/skripte.js`
+2. Ein Reel rendern: `node stile/render.mjs --serie 12`. Alle: `stile/alles.sh` (überspringt fertige, dafür `.fertig` löschen)
+3. Vorschau der Szenen als Bild: `node stile/render.mjs --serie --reihe 1-10`
+4. Texte fürs Studio neu schreiben: `node stile/texte.mjs`
+
+Bausteine: `stile/serie1.js` (3D-Blöcke, Zahlen, Bauhaus), `stile/serie2.js` (Papier, 8-Bit, Anzeigetafel), `stile/serie.js` (Ablauf und Aufruf). Der Comic-Stil wird nicht mehr verwendet. Die alten Cartoon-Szenen aus `reels.js` leben nur noch im Baukasten „Eigenes Reel“.
 
 ## 10 Reels in 10 Stilen
 

@@ -58,14 +58,14 @@ ol{padding-left:22px;margin:0}li+li{margin-top:8px}.grid li+li{margin:0}
   </div></div></div>
 <section role="tabpanel" aria-labelledby="t-plan" class="w">
   <h2 id="stand"></h2><div class="bar" style="margin-top:14px"><i id="fort"></i></div>
-  <div class="row filt"><select id="fs" aria-label="Serie"></select><select id="fc" aria-label="Aufruf"></select><select id="fp" aria-label="Status"><option value="">Alle</option><option value="0">Noch offen</option><option value="1">Gepostet</option></select></div>
+  <div class="row filt"><select id="fs" aria-label="Stil"></select><select id="fc" aria-label="Aufruf"></select><select id="fp" aria-label="Status"><option value="">Alle</option><option value="0">Noch offen</option><option value="1">Gepostet</option></select></div>
   <ul class="grid" id="grid"></ul>
 </section></div>
 
 <section role="tabpanel" id="editor" aria-labelledby="t-editor" class="w" hidden>
   <div class="ed"><div class="stack">
     <h2>Eigenes Reel bauen</h2>
-    <p class="soft">Vorlage wählen, Sätze ändern, Aufnahme starten. *Sternchen* setzen den gelben Marker.</p>
+    <p class="soft">Cartoon-Baukasten: Vorlage wählen, Sätze ändern, Aufnahme starten. *Sternchen* setzen den gelben Marker.</p>
     <label>Vorlage<select id="tpl"></select></label>
     <div id="beats" class="stack"></div>
     <div class="row"><button id="add">Abschnitt dazu</button></div>
@@ -80,13 +80,13 @@ ol{padding-left:22px;margin:0}li+li{margin-top:8px}.grid li+li{margin:0}
   <div class="stack"><h2>Aus Kommentaren werden Leads</h2><p class="soft">Antworte auf jeden CHECK und jeden ORDNER am selben Tag. Zuerst öffentlich, dann per Nachricht.</p></div>
   <div class="two" style="margin-top:24px" id="msgs"></div>
   <div class="two" style="margin-top:44px"><div class="stack"><h2>Dein Tag in 15 Minuten</h2><ol><li>Reel laden und posten. Text einfügen. (3 Min.)</li><li>Reel in die Story teilen, mit Link-Sticker. (2 Min.)</li><li>Alle Kommentare beantworten, Links schicken. (5 Min.)</li><li>Leads beim Reel eintragen. (1 Min.)</li><li>Bei drei anderen Papa-Accounts ehrlich kommentieren. (4 Min.)</li></ol></div>
-  <div class="stack"><h2>Welche Serie bringt Leads?</h2><table><thead><tr><th>Serie</th><th>Gepostet</th><th>Leads</th></tr></thead><tbody id="tab"></tbody></table><p class="soft">Nach zwei Wochen: Von der besten Serie mehr posten.</p></div></div>
+  <div class="stack"><h2>Welcher Stil bringt Leads?</h2><table><thead><tr><th>Stil</th><th>Gepostet</th><th>Leads</th></tr></thead><tbody id="tab"></tbody></table><p class="soft">Nach zwei Wochen: Vom besten Stil mehr posten.</p></div></div>
 </section>
 <div id="toast" role="status" hidden></div>
 
-<script src="engine/draw.js"></script><script src="engine/scenes.js"></script><script src="engine/reel.js"></script><script src="engine/sound.js"></script><script src="reels.js"></script>
+<script src="engine/draw.js"></script><script src="engine/scenes.js"></script><script src="engine/reel.js"></script><script src="engine/sound.js"></script><script src="reels.js"></script><script src="serie.js"></script>
 <script>{
-const $=i=>document.getElementById(i),B=BYL,R=REELS,id=d=>String(d).padStart(3,'0'),CT={check:'CHECK',ordner:'ORDNER',teilen:'Teilen',speichern:'Speichern',folgen:'Folgen'};
+const $=i=>document.getElementById(i),B=BYL,R=REELS.map((r,i)=>({...r,...SERIE[i]})),id=d=>String(d).padStart(3,'0'),CT={check:'CHECK',ordner:'ORDNER',teilen:'Teilen',speichern:'Speichern',folgen:'Folgen'};
 let cur=1,st={},db=null,down=null,tt,hashTab='plan';
 const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3200)};
 const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o};
@@ -95,13 +95,13 @@ const lies=()=>{try{st=JSON.parse(localStorage.getItem('byl-reels')||'{}')}catch
 const S=d=>st[id(d)]||{};
 const setz=async(d,x)=>{const n={...S(d),...x};st[id(d)]=n;try{localStorage.setItem('byl-reels',JSON.stringify(st))}catch{}zeig();if(db)try{await db.doc('reels/'+id(d)).set(n)}catch{toast('Nur auf diesem Gerät gespeichert')}};
 // ---------- Plan ----------
-for(const s of ['',...new Set(R.map(r=>r.serie))])$('fs').append(opt(s,s||'Alle Serien'));for(const c of ['',...Object.keys(CT)])$('fc').append(opt(c,c?CT[c]:'Alle Aufrufe'));
-const cards=R.map(r=>{const li=document.createElement('li'),b=document.createElement('button');b.className='card';b.innerHTML='<span class="im"><img loading="lazy" alt=""><span class="d"></span></span><span class="t"></span><span class="s"></span>';b.querySelector('img').src=`ausgabe/klein-${id(r.day)}.jpg`;b.querySelector('.t').textContent=r.titel;b.querySelector('.s').textContent=r.serie;b.onclick=()=>{wahl(r.day);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};li.append(b);$('grid').append(li);return{r,li,b}});
+for(const s of ['',...new Set(R.map(r=>r.stil))])$('fs').append(opt(s,s||'Alle Stile'));for(const c of ['',...Object.keys(CT).filter(c=>c!=='folgen')])$('fc').append(opt(c,c?CT[c]:'Alle Aufrufe'));
+const cards=R.map(r=>{const li=document.createElement('li'),b=document.createElement('button');b.className='card';b.innerHTML='<span class="im"><img loading="lazy" alt=""><span class="d"></span></span><span class="t"></span><span class="s"></span>';b.querySelector('img').src=`ausgabe/klein-${id(r.day)}.jpg`;b.querySelector('.t').textContent=r.titel;b.querySelector('.s').textContent=r.stil;b.onclick=()=>{wahl(r.day);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};li.append(b);$('grid').append(li);return{r,li,b}});
 const zeig=()=>{const r=R[cur-1],s=S(cur);$('ln').textContent=s.leads||0;$('done').textContent=s.posted?'Gepostet ✓':'Als gepostet abhaken';$('done').setAttribute('aria-pressed',!!s.posted);
   const n=R.filter(r=>S(r.day).posted).length,l=R.reduce((a,r)=>a+(S(r.day).leads||0),0);$('stand').textContent=`${n} von 100 gepostet · ${l} ${l===1?'Lead':'Leads'}`;$('fort').style.width=n+'%';
-  for(const c of cards){const p=!!S(c.r.day).posted;c.b.classList.toggle('ok',p);c.b.querySelector('.d').textContent=(p?'✓ ':'')+c.r.day;c.b.setAttribute('aria-current',c.r.day===cur);c.li.hidden=($('fs').value&&c.r.serie!==$('fs').value)||($('fc').value&&c.r.cta!==$('fc').value)||($('fp').value&&p!==($('fp').value==='1'))}
-  $('tab').replaceChildren(...[...new Set(R.map(r=>r.serie))].map(x=>{const q=R.filter(r=>r.serie===x),tr=document.createElement('tr');for(const v of [x,q.filter(r=>S(r.day).posted).length,q.reduce((a,r)=>a+(S(r.day).leads||0),0)]){const td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}))};
-const wahl=d=>{cur=Math.max(1,Math.min(100,d));const r=R[cur-1];$('meta').textContent=`Tag ${cur} von 100 · ${r.serie} · ${CT[r.cta]}`;$('titel').textContent=r.titel;$('cap').textContent=r.caption;$('cap').scrollTop=0;$('v').poster=`ausgabe/klein-${id(cur)}.jpg`;$('v').src=`ausgabe/reel-${id(cur)}.mp4`;zeig()};
+  for(const c of cards){const p=!!S(c.r.day).posted;c.b.classList.toggle('ok',p);c.b.querySelector('.d').textContent=(p?'✓ ':'')+c.r.day;c.b.setAttribute('aria-current',c.r.day===cur);c.li.hidden=($('fs').value&&c.r.stil!==$('fs').value)||($('fc').value&&c.r.cta!==$('fc').value)||($('fp').value&&p!==($('fp').value==='1'))}
+  $('tab').replaceChildren(...[...new Set(R.map(r=>r.stil))].map(x=>{const q=R.filter(r=>r.stil===x),tr=document.createElement('tr');for(const v of [x,q.filter(r=>S(r.day).posted).length,q.reduce((a,r)=>a+(S(r.day).leads||0),0)]){const td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}))};
+const wahl=d=>{cur=Math.max(1,Math.min(100,d));const r=R[cur-1];$('meta').textContent=`Tag ${cur} von 100 · ${r.stil} · ${CT[r.cta]}`;$('titel').textContent=r.titel;$('cap').textContent=r.caption;$('cap').scrollTop=0;$('v').poster=`ausgabe/klein-${id(cur)}.jpg`;$('v').src=`ausgabe/reel-${id(cur)}.mp4`;zeig()};
 $('copy').onclick=()=>copy(R[cur-1].caption);$('prev').onclick=()=>wahl(cur-1);$('next').onclick=()=>wahl(cur+1);
 $('done').onclick=()=>{const p=!S(cur).posted;setz(cur,{posted:p?new Date().toLocaleDateString('sv'):null});if(p)toast(`Tag ${cur} erledigt`)};
 $('lp').onclick=()=>setz(cur,{leads:(S(cur).leads||0)+1});$('lm').onclick=()=>setz(cur,{leads:Math.max(0,(S(cur).leads||0)-1)});for(const i of ['fs','fc','fp'])$(i).onchange=zeig;
@@ -109,14 +109,14 @@ const sichern=async(name,data)=>{if(down){try{await down.save({filename:name,dat
 $('dl').onclick=async()=>{const d=cur;$('dl').disabled=true;$('dl').textContent='Lädt …';try{const r=await fetch(`ausgabe/reel-${id(d)}.mp4`);if(!r.ok)throw 0;await sichern(`backupyourlife-tag-${id(d)}.mp4`,await r.blob())}catch{toast('Das Video konnte nicht geladen werden')}$('dl').disabled=false;$('dl').textContent='Video laden'};
 // ---------- Leads ----------
 const URLX='https://backupyourlife.de/?utm_source=instagram&utm_medium=dm&utm_campaign=100tage',ORD='https://backupyourlife.de/notfallordner.html?utm_source=instagram&utm_medium=dm&utm_campaign=100tage';
-for(const [t,m] of [['Nachricht bei CHECK',`Hey! Schön, dass du hinschaust. Hier ist der Check: ${URLX}\n\nFünf Fragen, fünf Minuten, dann siehst du eure Lücke in Euro. Ein Nein danach reicht völlig.\n\nMagst du mir sagen, was bei euch rauskam?`],['Nachricht bei ORDNER',`Hey! Hier ist der Notfallordner zum Ausfüllen: ${ORD}\n\nTipp: Macht ihn zu zweit am Küchentisch, dauert etwa eine Stunde.\n\nWenn bei „Versicherungen“ Felder leer bleiben, schreib mir. Dann schauen wir, ob das eine Lücke ist.`],['Nachfrage nach zwei Tagen (nur einmal)','Hey, kurze Frage: Bist du mit dem Check durchgekommen? Wenn eine Zahl unklar ist, erkläre ich sie dir gern. Wenn nicht, auch okay.'],['Öffentliche Antwort auf Kommentare','Ist unterwegs, schau in deine Nachrichten 📬'],['Profiltext','Mein Papa hat ein Backup 🖍️\nVäter: Wie groß ist eure Lücke, wenn du ausfällst?\nJeden Tag ein Cartoon für Papas\nDaniel · Versicherungsmakler § 34d GewO\n👇 In 5 Min. wissen, kostenlos'],['Link für die Bio','https://backupyourlife.de/?utm_source=instagram&utm_medium=bio&utm_campaign=100tage']]){const d=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('pre'),b=document.createElement('button');d.className='msg';h.textContent=t;p.textContent=m;p.style.overflowWrap='anywhere';b.textContent='Kopieren';b.onclick=()=>copy(m);d.append(h,p,b);$('msgs').append(d)}
+for(const [t,m] of [['Nachricht bei CHECK',`Hey! Schön, dass du hinschaust. Hier ist der Check: ${URLX}\n\nFünf Fragen, fünf Minuten, dann siehst du eure Lücke in Euro. Ein Nein danach reicht völlig.\n\nMagst du mir sagen, was bei euch rauskam?`],['Nachricht bei ORDNER',`Hey! Hier ist der Notfallordner zum Ausfüllen: ${ORD}\n\nTipp: Macht ihn zu zweit am Küchentisch, dauert etwa eine Stunde.\n\nWenn bei „Versicherungen“ Felder leer bleiben, schreib mir. Dann schauen wir, ob das eine Lücke ist.`],['Nachfrage nach zwei Tagen (nur einmal)','Hey, kurze Frage: Bist du mit dem Check durchgekommen? Wenn eine Zahl unklar ist, erkläre ich sie dir gern. Wenn nicht, auch okay.'],['Öffentliche Antwort auf Kommentare','Ist unterwegs, schau in deine Nachrichten 📬'],['Profiltext','Mein Papa hat ein Backup 🖍️\nVäter: Wie groß ist eure Lücke, wenn du ausfällst?\nJeden Tag ein kurzes Video für Papas\nDaniel · Versicherungsmakler § 34d GewO\n👇 In 5 Min. wissen, kostenlos'],['Link für die Bio','https://backupyourlife.de/?utm_source=instagram&utm_medium=bio&utm_campaign=100tage']]){const d=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('pre'),b=document.createElement('button');d.className='msg';h.textContent=t;p.textContent=m;p.style.overflowWrap='anywhere';b.textContent='Kopieren';b.onclick=()=>copy(m);d.append(h,p,b);$('msgs').append(d)}
 // ---------- Editor ----------
 const SZ={paar:'Zwei Figuren reden',solo:'Eine Figur redet',fahrrad:'Papa repariert Fahrrad',haus:'Haus mit Familie',familie:'Ganze Familie',held:'Superheld Papa',sofa:'Papa krank auf dem Sofa',baby:'Baby ist da',malt:'Kind malt ein Bild',schlucht:'Lücke als Schlucht',hahn:'Gehalt als Wasserhahn',balken:'Balken vergleichen',konto:'Sparschwein leert sich',zahl:'Große Zahl',rechnung:'Rechnung',liste:'Checkliste',stempel:'Zettel mit Stempel',vertrag:'Vertrag mit Lupe',kalender:'Kalender',ordner:'Notfallordner',handy:'Handy',waage:'Waage',uhr:'Uhr',laden:'Laptop mit Ladebalken',vs:'Zwei Dinge im Vergleich',job:'Jobwechsel',brief:'Brief der Rente',weg:'Weg mit Stationen',icons:'Drei kleine Bilder'};
 const STD={};for(const r of R)for(const [s,,o] of r.beats)STD[s]??=o||{};
 let ed,ctx=$('cv').getContext('2d'),raf,ac,src,stopRec;
 const LS=()=>{try{localStorage.setItem('byl-entwurf',JSON.stringify(ed))}catch{}};
-R.forEach(r=>$('tpl').append(opt(r.day,`${r.day} · ${r.titel}`)));for(const c in CT)$('ecta').append(opt(c,CT[c]));
-const lade=d=>{const r=R[d-1];ed={tpl:d,day:d,cta:r.cta,beats:r.beats.map(b=>structuredClone([b[0],b[1],b[2]||{}]))};form();LS()};
+REELS.forEach(r=>$('tpl').append(opt(r.day,`${r.day} · ${r.titel}`)));for(const c in CT)$('ecta').append(opt(c,CT[c]));
+const lade=d=>{const r=REELS[d-1];ed={tpl:d,day:d,cta:r.cta,beats:r.beats.map(b=>structuredClone([b[0],b[1],b[2]||{}]))};form();LS()};
 const clip=()=>{const tl=B.timeline(B.normalize(ed));return tl};
 const still=i=>{stop();const tl=clip(),b=tl[i];B.frame(ctx,ed,tl,b.t0+b.dur*.8)};
 // Zahlen und Beschriftungen einer Szene als Textfelder
