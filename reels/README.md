@@ -78,3 +78,10 @@ node stile/render.mjs --skizze 7 --reihe   # nur Standbilder
 bash skizze/alles.sh                       # alle 50
 node skizze/texte.mjs                      # Bildtexte und Vorschaubilder
 ```
+
+## Ernste Musik für dramatische Reels
+
+`stile/duester.js` legt fest, welche Reels düstere Musik bekommen (Herzschlag, tickende Uhr oder leises Klavier) und ab welcher Szene sie heller wird. Nur den Ton neu erzeugen, das Bild bleibt gleich:
+
+    node stile/render.mjs --serie --ton 7 87
+    node stile/render.mjs --skizze --ton 4 28
