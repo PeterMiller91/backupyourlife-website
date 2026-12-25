@@ -5,7 +5,7 @@ RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=308,L]
 
 # Interne Projektdateien nicht ausliefern (die Seite wird per git pull direkt aus dem Repo bereitgestellt)
-RewriteRule ^(\.git|\.claude|design_handoff_backupyourlife_website|newsletter-design|node_modules|reels|beitraege)(/|$) - [R=404,L]
+RewriteRule ^(\.git|\.claude|design_handoff_backupyourlife_website|newsletter-design|node_modules)(/|$) - [R=404,L]
 RewriteRule \.(md|zip|skill|lock|log)$ - [R=404,L,NC]
 RewriteRule ^(package-lock\.json|package\.json|vercel\.json|api/lead\.js|api/config\.php)$ - [R=404,L,NC]
 RewriteRule Wireframes - [R=404,L,NC]
