@@ -5,11 +5,13 @@
  * Niemals echte Schlüssel in dieses Beispiel oder ins Repository schreiben.
  */
 return [
-    // Lead-Benachrichtigung (api/lead.php)
-    'telegram_bot_token' => '',
-    'telegram_chat_id'   => '',
+    // Leads (api/lead.php): monday.com ist Pflicht, dort werden alle Angaben gespeichert
     'monday_api_token'   => '',
     'monday_board_id'    => '',
+
+    // Optional: kurze Meldung aufs Handy, ohne personenbezogene Daten
+    'telegram_bot_token' => '',
+    'telegram_chat_id'   => '',
 
     // Newsletter "Backup-Briefing" (api/newsletter.php)
     'brevo_api_key'            => '',   // Brevo → SMTP & API → API-Schlüssel

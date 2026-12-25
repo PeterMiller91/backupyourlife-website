@@ -286,7 +286,7 @@ if (stickyCta) {
 }
 
 // ==================== Monat-für-Monat-Simulator ====================
-// Zeigt, wie schnell das Ersparte bei 3.450 € Lücke pro Monat aufgebraucht ist.
+// Zeigt, wie schnell das Ersparte nach dem Ende des Krankengelds bei 3.450 € Lücke pro Monat aufgebraucht ist.
 // Rechnet nur im Browser – es wird nichts gespeichert oder gesendet.
 (() => {
     const sim = document.getElementById('drain-sim');
@@ -326,14 +326,14 @@ if (stickyCta) {
         const zero = Math.max(1, Math.ceil(s / GAP));
         msgEl.classList.toggle('is-ok', backup);
         const msg = backup ? '„Papa ist krank, aber wir bleiben in unserem Haus.“'
-            : month >= zero ? `Nach ${zero} ${zero === 1 ? 'Monat' : 'Monaten'} ist das Ersparte weg. Danach fehlen jeden Monat 3.450 €.`
+            : month >= zero ? `${zero} ${zero === 1 ? 'Monat' : 'Monate'} nach dem Krankengeld ist das Ersparte weg. Danach fehlen jeden Monat 3.450 €.`
             : 'Noch reicht das Ersparte …';
         // Nur bei echter Änderung schreiben, sonst liest der Screenreader bei jedem Monat neu vor
         if (msgEl.textContent !== msg) msgEl.textContent = msg;
         const end = s - gap * MONTHS;
         chart.setAttribute('aria-label', backup
-            ? `Mit Backup bleibt der Kontostand 24 Monate lang bei ${eur(s)}.`
-            : `Ohne Backup sinkt der Kontostand von ${eur(s)} auf minus ${eur(Math.abs(end))} nach 24 Monaten.`);
+            ? `Mit Backup bleibt der Kontostand nach dem Ende des Krankengelds 24 Monate lang bei ${eur(s)}.`
+            : `Ohne Backup sinkt der Kontostand von ${eur(s)} auf minus ${eur(Math.abs(end))} in den 24 Monaten nach dem Ende des Krankengelds.`);
     }
 
     function play() {

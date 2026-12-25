@@ -1,7 +1,33 @@
 # Prüfliste vor dem Bewerben der Seite
 
 Stand: 5. November 2026 · gehört zum CRO-Review der Startseite.
-Alles hier muss **von dir** (fachlich) bzw. **von einer rechtlichen Stelle** geprüft oder mit echten Daten befüllt werden. Im Code sind die Stellen zusätzlich mit `TODO`-Kommentaren markiert.
+Alles hier muss **von dir** (fachlich) bzw. **von einer rechtlichen Stelle** geprüft oder mit echten Daten befüllt werden. Die früheren `TODO`-Kommentare stehen nicht mehr im Quelltext der Live-Seite, sondern nur noch hier.
+
+---
+
+## 0. Vor dem nächsten Livegang (Handout vom 25.12.2026)
+
+**Blockiert den Livegang:**
+
+1. **monday.com muss auf dem Server eingetragen sein** (`monday_api_token`, `monday_board_id` in `api/config.php`). Leads, Termine und Rückrufe werden nur noch dort gespeichert. Telegram meldet nur noch „Neuer Check eingegangen, Details in monday.com“. Fehlt monday.com, sieht der Besucher eine Fehlermeldung, und es kommt kein Lead an. Nach dem Livegang einmal selbst testen.
+2. **Impressum:** Anschrift des Haftpflichtversicherers (Allianz) und räumlicher Geltungsbereich laut Police. Die Platzhalterzeilen sind entfernt, die Angaben fehlen damit noch (§ 2 Abs. 1 Nr. 11 DL-InfoV).
+3. **Freigabe der persönlichen Texte** (Startseite oben, „Was die Krankheit verändert hat“, Zeitleiste auf „Über mich“).
+4. **Datenschutz, Impressum und Häkchen-Text** fachlich prüfen lassen.
+
+**Danach:**
+
+| Was | Warum |
+|---|---|
+| Es gibt keine automatische Ergebnis-Mail | Der Check hat sie versprochen, der Server hat nie eine verschickt. Formular, Häkchen und Datenschutz versprechen jetzt nur noch Kontakt per E-Mail. Soll eine Kopie kommen, muss der Versand gebaut werden. |
+| Schätzformel | Der Staat-Wert ist immer 31 % eines festen Nettos: bis 3.000 € → 2.500 € / 775 €, 3.000–5.000 € → 4.000 € / 1.240 €, 5.000–8.000 € → 6.500 € / 2.015 €, über 8.000 € → 9.000 € / 2.790 €. Bei hohen Einkommen ist die gesetzliche Rente durch die Beitragsbemessungsgrenze gedeckelt, der letzte Wert ist vermutlich zu hoch und die Lücke damit zu klein. Fachlich prüfen. |
+| Terminwahl kennt keine Feiertage und keinen echten Kalender | Sie hat im Test den 25.12. angeboten. |
+| Echtes Beitragsbeispiel | Für „Was kostet das?“ in beiden FAQ. |
+| Gemessene Dauer des Checks mit 5 Personen | „5 Minuten“ ist wahrscheinlich zu hoch. |
+| Gilt „150 Versicherer“ für BU, Schwere Krankheiten und Risikoleben oder nur insgesamt? | Startseite, Über mich, FAQ |
+| Ist „Mira, 6“ ein echtes Kind mit Einverständnis der Eltern? | Sonst Bildunterschrift „Illustration“. |
+| Erhöhungsfristen, Kinderfragen, Versprechen, FAQ-Antworten | Müssen zu deinem tatsächlichen Ablauf passen. |
+| „1 von 4 wird berufsunfähig“ | Erst wieder aufnehmen, wenn eine Originalquelle es genau so stützt. |
+| Plausible | Vor dem Einbau Abschnitt im Datenschutz ergänzen. |
 
 ---
 
@@ -13,7 +39,7 @@ Noch offen:
 
 | Was | Datei · Stelle | Was gebraucht wird |
 |---|---|---|
-| **Datenschutzerklärung** | `datenschutz.html`, verlinkt im Footer aller Seiten, FAQ, Check und Newsletter-Formular | **Erstellt (12/2026), vor Livegang rechtlich prüfen lassen.** Offene TODOs im Quelltext: Logfile-Dauer bei netcup, AV-Verträge (netcup, monday.com), Telegram-Drittland (Dubai), Google Fonts lokal hosten |
+| **Datenschutzerklärung** | `datenschutz.html`, verlinkt im Footer aller Seiten, FAQ, Check und Newsletter-Formular | **Erstellt (12/2026), vor Livegang rechtlich prüfen lassen.** Offen: Logfile-Dauer bei netcup, AV-Verträge (netcup, monday.com), Google Fonts lokal hosten. An Telegram gehen keine personenbezogenen Daten mehr. |
 | Berufshaftpflicht: Anschrift des Versicherers und räumlicher Geltungsbereich | `impressum.html` | Laut Versicherungsschein der Vermögensschadenhaftpflicht (Allianz) |
 | Erstinformations-PDF | dein eigenes PDF | Enthält noch die alte Anschrift (Vohenstrauß), info@daniel-schultes.de und die Honorar-Option. Die Website-Version nutzt Pullenreuth, mail@backupyourlife.de und „ausschließlich Provision“ – PDF bitte angleichen. Anschrift im Vermittlerregister prüfen. |
 | Beteiligungen über 10 % | `erstinformation.html` | Dein PDF enthält dazu keine Angabe. Prüfen, ob für dich eine Angabe nötig ist. |
@@ -22,12 +48,12 @@ Noch offen:
 
 | Aussage | Wo | Warum prüfen |
 |---|---|---|
-| „0 € zahlt der Staat, wenn du nur deinen Beruf nicht mehr ausüben kannst – für alle ab 2.1.1961 Geborenen“ | Startseite · „Was der Staat zahlt“ | Stützt sich auf § 240 SGB VI. Formulierung „0 €“ ist zugespitzt: es gibt dann ggf. Erwerbsminderungsrente, aber keinen Berufsschutz. |
+| „0 € Berufsunfähigkeitsrente vom Staat, wenn du nur deinen Beruf nicht mehr ausüben kannst – für alle ab 2.1.1961 Geborenen“ | Startseite · „Was der Staat zahlt“ | Stützt sich auf § 240 SGB VI. Formulierung „0 €“ ist zugespitzt: es gibt dann ggf. Erwerbsminderungsrente, aber keinen Berufsschutz. |
 | „< 3 Std. pro Tag … erst dann volle Erwerbsminderungsrente“ und „3 von 5 Jahren mit Pflichtbeiträgen“ | Startseite · „Was der Staat zahlt“, FAQ | § 43 SGB VI, „in der Regel“ – es gibt Ausnahmen (z. B. vorzeitige Wartezeiterfüllung). |
 | Fristen für Erhöhung **ohne neue Gesundheitsfragen** („oft 6 Monate“) nach Geburt, Immobilienkauf, Gehaltssprung | Startseite · Tabs „Besonders wichtig, wenn du gerade …“; FAQ Immobilie | Nachversicherungsgarantien sind vertragsabhängig (Anlässe, Fristen, Höchstgrenzen). |
 | Beispielwerte: 1.550 € EM-Rente bei 5.000 € netto; Familie M. (EM-Rente 1.300 €, AG-BU 500 €) | Startseite · Problem, Muster-Lückenplan | Als Beispielwerte gekennzeichnet; trotzdem auf Plausibilität prüfen. |
 | Quiz-Schätzungen der staatlichen Leistung (775 € / 1.240 € / 2.015 € / 2.790 €) | `quiz.js` · Einkommensfrage | Grobe Faustwerte, als „grobe Schätzung“ gekennzeichnet – Herleitung dokumentieren. |
-| BU = Monatsrente bei dauerhafter Berufsunfähigkeit; SK = Einmalzahlung bei versicherter Diagnose (z. B. Krebs, Herzinfarkt, Schlaganfall) | Karten, FAQ | Allgemein korrekt, Diagnosen-Liste hängt vom Tarif ab. |
+| BU = Monatsrente, wenn der Beruf voraussichtlich mindestens 6 Monate zu mindestens 50 % nicht ausgeübt werden kann; SK = Einmalzahlung bei versicherter Diagnose (z. B. Krebs, Herzinfarkt, Schlaganfall) | Karten, FAQ | Allgemein korrekt, Diagnosen-Liste hängt vom Tarif ab. |
 | „Firmen-BU oft gedeckelt, kann bei Jobwechsel enden“ | Mythen-Tabelle, Quiz | Je nach Durchführungsweg der bAV unterschiedlich. |
 | Anonyme Risikovoranfrage bei mehreren Versicherern | Ergebnis-Abschnitt, FAQ | Nur so stehen lassen, wenn du das immer so machst. |
 | „Keine Gesundheitsfragen im Check und im Erstgespräch“ | Ablauf, FAQ, Datenschutz | Muss deinem tatsächlichen Ablauf entsprechen. |
@@ -40,7 +66,7 @@ Diese Punkte sind **Leistungsversprechen**. Bitte mit IHK, Maklerverband oder An
 - **Sondervergütungsverbot (§ 48b VAG):** Lückenplan, Vertrags-Röntgen, Gesundheits-Voranfrage und Notfallordner bekommt jeder – unabhängig von einem Abschluss. Die Begleitung im Leistungsfall ist ausdrücklich nur für Kunden.
 - **Wettbewerbsrecht (UWG):** Formulierung der drei Versprechen („Ein Nein reicht“, „Ehrlich, auch wenn ich nichts verdiene“, „Klarheit statt Fachchinesisch“).
 - **„Kein Nachtelefonieren, kein Newsletter ohne dein Ja“** – muss technisch und organisatorisch so gelebt werden.
-- **Datenschutz:** Die FAQ-Antwort nennt Webserver, Telegram und monday.com. Die Datenschutzerklärung muss diese Dienste, Google Fonts und – falls aktiviert – das Analytics-Tool aufführen. Für Telegram/monday.com sind Auftragsverarbeitungsverträge zu prüfen.
+- **Datenschutz:** Die FAQ-Antwort nennt monday.com. Die Datenschutzerklärung muss die Dienste, Google Fonts und – falls aktiviert – das Analytics-Tool aufführen. Für monday.com ist der Auftragsverarbeitungsvertrag zu prüfen.
 
 ---
 
@@ -53,7 +79,7 @@ Gemessen werden:
 | Ereignis | Wann |
 |---|---|
 | Seitenaufruf | automatisch durch das Tool |
-| `CTA Klick` (mit `ort`: hero, header, menu, backups, plan, rechner, ablauf, abschluss, sticky, fragen) | Klick auf „Meine Familien-Lücke berechnen“ |
+| `CTA Klick` (mit `ort`: hero, header, menu, backups, plan, rechner, ablauf, abschluss, sticky, fragen) | Klick auf „Meine Lücke berechnen“ |
 | `Check gestartet` | erste Antwort im Backup-Check |
 | `Check abgeschlossen` | Kontakt-Schritt abgeschickt |
 | `Ergebnis angezeigt` | Ergebnis-Seite sichtbar |

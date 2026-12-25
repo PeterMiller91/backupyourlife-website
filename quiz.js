@@ -6,7 +6,7 @@
 const BOOKING_URL = '';
 
 // Eingebaute Terminwahl (wird genutzt, solange BOOKING_URL leer ist).
-// Der gewählte Termin kommt per Telegram bei dir an.
+// Der gewählte Termin landet beim Lead in monday.com, Telegram meldet nur, dass etwas Neues da ist.
 const TERMIN_TAGE   = 6;                                   // wie viele Werktage zur Auswahl stehen
 const TERMIN_ZEITEN = ['09:00', '12:30', '17:00', '18:30', '19:30'];
 const TERMIN_WOCHENTAGE = [1, 2, 3, 4, 5];                 // 1 = Montag … 6 = Samstag, 0 = Sonntag
@@ -36,19 +36,24 @@ const state = {
     phone: '',
     optin: false,
     leadStatus: 'idle', // idle | sending | ok | error
+    leadRef: '',        // Verweis auf den Eintrag in monday.com (vom Server signiert)
     choice: '',         // '' | termin | anruf
     slotDay: '',
     slotTime: '',
     booked: false,
 };
 
-// ==================== Quiz Steps (5) ====================
+// ==================== Quiz Steps (5 Fragen + Kontakt) ====================
+const SCHAETZUNG_HINWEIS = 'Geschätzt für Angestellte in der gesetzlichen Rentenversicherung. Du bist selbstständig oder verbeamtet? Dann rechnen wir es im Gespräch genau.';
+const eur = (n) => n.toLocaleString('de-DE') + ' €';
+
 const steps = [
     {
         id: 'kinder',
-        meta: 'Schritt 1 von 5',
+        meta: 'Frage 1 von 5',
         title: 'Für wen machst du das?',
         subtitle: 'Wie viele Kinder hast du?',
+        note: 'Fünf Fragen, dann brauche ich deinen Vornamen und deine E-Mail. Danach siehst du sofort dein Ergebnis. Telefonnummer freiwillig.',
         type: 'choice',
         cols: 1,
         options: [
@@ -60,7 +65,7 @@ const steps = [
     },
     {
         id: 'einkommen',
-        meta: 'Schritt 2 von 5',
+        meta: 'Frage 2 von 5',
         title: 'Was steht auf dem Spiel?',
         subtitle: 'Was verdienst du netto im Monat?',
         type: 'choice',
@@ -77,16 +82,18 @@ const steps = [
             getText: (val) => {
                 const d = incomeOf(val);
                 const luecke = d.net - d.staat;
-                if (val === 'keine') return `<strong>Kein Problem.</strong> Bei einem typischen Netto von ${d.net.toLocaleString('de-DE')} € zahlt der Staat bei Berufsunfähigkeit grob geschätzt nur ca. <strong>${d.staat.toLocaleString('de-DE')} €/Monat</strong>. Lücke: <strong>−${luecke.toLocaleString('de-DE')} €/Monat</strong>.`;
-                return `<strong>Das bedeutet:</strong> Wirst du berufsunfähig, zahlt der Staat grob geschätzt nur ca. <strong>${d.staat.toLocaleString('de-DE')} €/Monat</strong>. Deine Lücke: <strong>−${luecke.toLocaleString('de-DE')} €/Monat</strong>.`;
+                const start = val === 'keine'
+                    ? `<strong>Kein Problem.</strong> Ich rechne mit einem angenommenen Netto von ${eur(d.net)}.`
+                    : '<strong>Grobe Schätzung:</strong>';
+                return `${start} Kannst du kaum noch arbeiten, egal in welchem Job, zahlt der Staat etwa <strong>${eur(d.staat)}/Monat</strong>. Dir fehlen dann rund <strong>${eur(luecke)}/Monat</strong>. Das ist deine Einkommenslücke: was von deinem Netto fehlen würde. Kannst du nur deinen eigenen Beruf nicht mehr ausüben, gibt es in der Regel keine Erwerbsminderungsrente.<small class="quiz-insight-note">${SCHAETZUNG_HINWEIS}</small>`;
             },
         },
     },
     {
         id: 'bu',
-        meta: 'Schritt 3 von 5',
+        meta: 'Frage 3 von 5',
         title: 'Backup 1: Dein Einkommen.',
-        subtitle: 'Bekommst du Geld, wenn du krank wirst und nicht mehr arbeiten kannst?',
+        subtitle: 'Hast du eine Berufsunfähigkeitsversicherung?',
         type: 'choice',
         cols: 1,
         options: [
@@ -95,21 +102,40 @@ const steps = [
             { value: 'nein',   label: 'Nein, so etwas habe ich nicht' },
             { value: 'weiss',  label: 'Weiß ich nicht' },
         ],
+        // Freiwillige Zusatzangabe: wird von der Einkommenslücke abgezogen
+        extra: {
+            id: 'bu_rente',
+            condition: (val) => val === 'eigene' || val === 'ag',
+            label: 'Wie hoch ist die Rente im Monat?',
+        },
         insight: {
             condition: (val) => val !== 'eigene',
             type: 'warning',
             getText: (val) => {
                 if (val === 'ag')   return '<strong>Gut zu prüfen:</strong> Eine BU über den Arbeitgeber ist oft gedeckelt. Bei einem Jobwechsel kann der Schutz enden oder nur zu anderen Bedingungen weiterlaufen.';
-                if (val === 'nein') return '<strong>Offene Lücke:</strong> Ohne eigene Berufsunfähigkeitsversicherung bleibt dir nur die gesetzliche Erwerbsminderungsrente – und die gibt es voll erst, wenn du weniger als 3 Stunden täglich irgendeinen Job machen kannst. Je jünger und gesünder du bist, desto besser die Bedingungen.';
+                if (val === 'nein') return '<strong>Offene Lücke:</strong> Kannst du nur deinen eigenen Beruf nicht mehr ausüben, gibt es vom Staat in der Regel keine Rente. Die volle Erwerbsminderungsrente gibt es erst, wenn du weniger als 3 Stunden täglich in irgendeinem Job arbeiten kannst. Je jünger und gesünder du bist, desto besser die Bedingungen.';
                 return '<strong>Das solltest du klären:</strong> Viele glauben abgesichert zu sein – und sind es nicht. In 20 Minuten wissen wir es genau.';
             },
         },
     },
     {
+        id: 'sk',
+        meta: 'Frage 4 von 5',
+        title: 'Backup 2: Deine Gesundheit.',
+        subtitle: 'Hast du eine Versicherung, die bei einer schweren Diagnose wie Krebs, Herzinfarkt oder Schlaganfall einmalig Geld zahlt?',
+        type: 'choice',
+        cols: 1,
+        options: [
+            { value: 'ja',    label: 'Ja, eine Schwere-Krankheiten-Versicherung' },
+            { value: 'nein',  label: 'Nein, so etwas habe ich nicht' },
+            { value: 'weiss', label: 'Weiß ich nicht' },
+        ],
+    },
+    {
         id: 'rl',
-        meta: 'Schritt 4 von 5',
-        title: 'Backup 2: Deine Familie.',
-        subtitle: 'Bekommt deine Familie Geld, wenn dir etwas passiert?',
+        meta: 'Frage 5 von 5',
+        title: 'Backup 3: Deine Familie.',
+        subtitle: 'Bekommt deine Familie Geld aus einer Lebensversicherung, wenn du stirbst?',
         type: 'choice',
         cols: 1,
         options: [
@@ -128,9 +154,9 @@ const steps = [
     },
     {
         id: 'kontakt',
-        meta: 'Schritt 5 von 5 – gleich siehst du dein Ergebnis',
+        meta: 'Fast fertig',
         title: 'Für wen ist dein Ergebnis?',
-        subtitle: 'Danach siehst du sofort deine Lücke und bekommst den Notfallordner für deine Familie.',
+        subtitle: 'Du siehst es gleich hier: deine geschätzte Lücke, den Stand deiner drei Backups und den Notfallordner.',
         type: 'contact',
     },
 ];
@@ -146,6 +172,24 @@ const incomeMap = {
 // "Möchte ich nicht sagen" und fehlende Angabe: typisches Familien-Netto annehmen
 const incomeOf = (val) => incomeMap[val] || incomeMap['3-5k'];
 
+// Einkommenslücke: Netto minus Erwerbsminderungsrente minus angegebene BU-Rente, nie unter 0
+const buRente = () => ['eigene', 'ag'].includes(state.answers.bu) ? (state.answers.bu_rente || 0) : 0;
+function einkommensLuecke() {
+    const inc = incomeOf(state.answers.einkommen);
+    return Math.max(0, inc.net - inc.staat - buRente());
+}
+
+// Stand der drei Backups, Namen und Nummern wie auf der Startseite
+function backupStatus() {
+    const a = state.answers;
+    const janein = (v) => v === 'ja' ? 'da' : v === 'nein' ? 'fehlt' : 'unklar';
+    return [
+        { name: 'Backup 1 · Einkommen',  sub: 'Berufsunfähigkeits&shy;versicherung',     stand: { eigene: 'da', ag: 'pruefen', nein: 'fehlt' }[a.bu] || 'unklar' },
+        { name: 'Backup 2 · Gesundheit', sub: 'Schwere-Krankheiten-Versicherung',   stand: janein(a.sk) },
+        { name: 'Backup 3 · Familie',    sub: 'Risikolebens&shy;versicherung',           stand: janein(a.rl) },
+    ];
+}
+
 // ==================== DOM Refs ====================
 const overlay     = document.getElementById('quiz-overlay');
 const modal       = overlay.querySelector('.quiz-modal');
@@ -160,7 +204,7 @@ function openQuiz(trigger) {
     lastTrigger = trigger || document.activeElement;
     overlay.hidden = false;
     document.body.style.overflow = 'hidden';
-    Object.assign(state, { current: 0, answers: {}, name: '', email: '', phone: '', optin: false, leadStatus: 'idle', choice: '', slotDay: '', slotTime: '', booked: false, phoneDraft: '', started: false });
+    Object.assign(state, { current: 0, answers: {}, name: '', email: '', phone: '', optin: false, leadStatus: 'idle', leadRef: '', choice: '', slotDay: '', slotTime: '', booked: false, phoneDraft: '', started: false });
     renderStep();
 }
 
@@ -243,6 +287,7 @@ function renderChoice(step) {
             <p class="quiz-step-meta">${step.meta}</p>
             <h2 class="quiz-step-title">${step.title}</h2>
             <p class="quiz-step-subtitle" id="quiz-q">${step.subtitle}</p>
+            ${step.note ? `<p class="quiz-step-note">${step.note}</p>` : ''}
             <div class="${cls}" role="radiogroup" aria-labelledby="quiz-q">
                 ${step.options.map(opt => `
                     <button class="quiz-option${selected === opt.value ? ' selected' : ''}" data-value="${opt.value}" type="button" role="radio" aria-checked="${selected === opt.value}">
@@ -251,6 +296,7 @@ function renderChoice(step) {
                     </button>
                 `).join('')}
             </div>
+            ${step.extra ? '<div id="quiz-extra"></div>' : ''}
             ${step.insight ? `<div class="quiz-insight" id="quiz-insight" aria-live="polite"></div>` : ''}
             <div class="quiz-nav">
                 <button class="quiz-btn-back" id="quiz-back" type="button" ${state.current === 0 ? 'disabled' : ''}>← Zurück</button>
@@ -258,6 +304,7 @@ function renderChoice(step) {
             </div>
         </div>`;
 
+    if (selected && step.extra) showExtra(step, selected);
     if (selected && step.insight) showInsight(step, selected);
 
     body.querySelectorAll('.quiz-option').forEach(btn => {
@@ -271,10 +318,11 @@ function renderChoice(step) {
                 b.setAttribute('aria-checked', String(on));
             });
             document.getElementById('quiz-next').disabled = false;
+            const extraShown = step.extra ? showExtra(step, val) : false;
             const insightShown = step.insight ? showInsight(step, val) : false;
-            // Ohne Hinweis direkt weiter – mit Hinweis bleibt Zeit zum Lesen
+            // Ohne Hinweis direkt weiter – mit Hinweis oder Zusatzfeld bleibt Zeit
             clearTimeout(advanceTimer);
-            if (!insightShown) advanceTimer = setTimeout(goNext, 350);
+            if (!insightShown && !extraShown) advanceTimer = setTimeout(goNext, 350);
         });
     });
 
@@ -282,6 +330,30 @@ function renderChoice(step) {
         if (state.answers[step.id]) goNext();
     });
     document.getElementById('quiz-back').addEventListener('click', goBack);
+}
+
+// Freiwilliges Zahlenfeld unter den Antworten (Höhe der bestehenden BU-Rente)
+function showExtra(step, val) {
+    const box = document.getElementById('quiz-extra');
+    const { id, condition, label } = step.extra;
+    if (!condition(val)) { box.innerHTML = ''; delete state.answers[id]; return false; }
+    if (!document.getElementById('quiz-extra-input')) {
+        box.innerHTML = `
+            <div class="quiz-field">
+                <label for="quiz-extra-input">${label} <span class="quiz-optional">(freiwillig)</span></label>
+                <div class="quiz-phone-wrap">
+                    <input class="quiz-input quiz-input-phone" id="quiz-extra-input" type="text" inputmode="numeric" maxlength="7" placeholder="z. B. 1.500" autocomplete="off" value="${state.answers[id] ? state.answers[id].toLocaleString('de-DE') : ''}">
+                    <span class="quiz-phone-prefix quiz-suffix" aria-hidden="true">€</span>
+                </div>
+            </div>`;
+        const input = document.getElementById('quiz-extra-input');
+        input.addEventListener('input', () => {
+            const n = parseInt(input.value.replace(/,.*$/, '').replace(/\D/g, ''), 10);
+            if (n > 0) state.answers[id] = Math.min(n, 20000); else delete state.answers[id];
+        });
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); goNext(); } });
+    }
+    return true;
 }
 
 function showInsight(step, val) {
@@ -325,11 +397,11 @@ function renderContact(step) {
                     <span class="quiz-field-error" id="err-phone"></span>
                 </div>
                 <label class="quiz-optin">
-                    <input type="checkbox" id="quiz-optin" aria-describedby="err-optin" ${state.optin ? 'checked' : ''}>
-                    <span>Ja, schick mir mein Ergebnis per E-Mail und meld dich dazu bei mir. Anrufen nur, wenn ich oben meine Nummer eintrage. Keine Weitergabe, Widerruf jederzeit.</span>
+                    <input type="checkbox" id="quiz-optin" required aria-describedby="err-optin" ${state.optin ? 'checked' : ''}>
+                    <span>Ja, melde dich per E-Mail zu meinem Ergebnis bei mir. Anrufen darfst du nur, wenn ich oben meine Nummer eintrage. Widerruf jederzeit. *</span>
                 </label>
                 <span class="quiz-field-error" id="err-optin"></span>
-                <p class="quiz-privacy">Kein Spam. Nur dein Ergebnis. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a></p>
+                <p class="quiz-privacy">Kein Newsletter. Deine Daten gehen nicht an Versicherer und werden nicht verkauft. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a></p>
 
                 <div class="quiz-nav">
                     <button class="quiz-btn-back" id="quiz-back" type="button">← Zurück</button>
@@ -384,7 +456,7 @@ const validators = {
                     ok: el => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()) },
     'quiz-phone': { err: 'err-phone', msg: 'Bitte gib deine Nummer ohne +49 ein, z. B. 151 23456789.',
                     ok: el => !el.value.trim() || isPhone(el.value) },
-    'quiz-optin': { err: 'err-optin', msg: 'Damit ich dir dein Ergebnis schicken darf, brauche ich hier kurz dein Häkchen.',
+    'quiz-optin': { err: 'err-optin', msg: 'Bitte setz das Häkchen. Ohne dein Ja darf ich mich nicht zu deinem Ergebnis melden.',
                     ok: el => el.checked },
 };
 
@@ -409,6 +481,7 @@ async function sendLead(payload) {
         });
         if (!res.ok) return false;
         const data = await res.json().catch(() => ({}));
+        if (data.success === true && data.ref) state.leadRef = data.ref;
         return data.success === true;
     } catch (_) {
         return false;
@@ -416,9 +489,11 @@ async function sendLead(payload) {
 }
 
 function leadPayload() {
-    const inc = incomeOf(state.answers.einkommen);
-    const gaps = [state.answers.bu !== 'eigene', state.answers.rl !== 'ja'].filter(Boolean).length;
-    return { name: state.name, email: state.email, phone: state.phone, answers: state.answers, luecke: inc.net - inc.staat, gaps };
+    const stand = backupStatus().map(b => b.stand);
+    return {
+        name: state.name, email: state.email, phone: state.phone, answers: state.answers, luecke: einkommensLuecke(),
+        gaps: stand.filter(x => x === 'fehlt').length, unklar: stand.filter(x => x === 'unklar' || x === 'pruefen').length,
+    };
 }
 
 async function submitLead() {
@@ -495,7 +570,7 @@ function nextStepHtml() {
             <div class="quiz-next-step quiz-next-step--done" id="quiz-next-step">
                 <p class="quiz-next-step-title">${ICON.check} Dein Termin steht${firstName ? ', ' + firstName : ''}!</p>
                 <p class="quiz-booked-slot">${slotLabel(state.slotDay, state.slotTime)}</p>
-                <p>Ich rufe dich zu dieser Zeit unter <strong>${esc(state.phone)}</strong> an. Plane rund 20 Minuten ein – Unterlagen brauchst du keine.</p>
+                <p>Ich rufe dich zu dieser Zeit unter <strong>${esc(state.phone)}</strong> an. Plane rund 20 Minuten ein – Unterlagen brauchst du keine. Danach bekommst du deinen Lückenplan schriftlich.</p>
                 <div class="quiz-result-cta">
                     <button class="btn btn-booking btn-large" type="button" id="quiz-ics">${ICON.calendar} In meinen Kalender eintragen</button>
                     <button class="quiz-link-btn" type="button" id="quiz-done">Fertig</button>
@@ -545,6 +620,7 @@ function nextStepHtml() {
         return `
             <div class="quiz-next-step quiz-next-step--booking" id="quiz-next-step">
                 <p class="quiz-next-step-title">${ICON.calendar} Wann passt es dir?</p>
+                <p>Ich rufe dich zur gewählten Zeit an. Das Gespräch dauert rund 20 Minuten.</p>
                 <p class="quiz-picker-label" id="pick-day-label">Tag</p>
                 <div class="quiz-slots quiz-slots--days" role="radiogroup" aria-labelledby="pick-day-label">
                     ${days.map(iso => {
@@ -596,7 +672,8 @@ function nextStepHtml() {
                 <p class="quiz-choice-or"><span>oder</span></p>
                 <button class="btn btn-secondary btn-large quiz-choice-alt" type="button" id="quiz-call">${ICON.phone} Ruf mich an, wenn es dir passt</button>
             </div>
-            <p class="quiz-result-cta-sub">20 Minuten · kostenlos · ein Nein reicht – kein Nachtelefonieren</p>
+            <p class="quiz-result-cta-sub">20 Minuten am Telefon · kostenlos · ein Nein reicht – kein Nachtelefonieren</p>
+            <button class="quiz-link-btn" type="button" id="quiz-done">Nein danke, mir reicht das Ergebnis</button>
         </div>`;
 }
 
@@ -629,7 +706,7 @@ async function sendNote(type) {
     const extra = type === 'termin'
         ? { termin: slotLabel(state.slotDay, state.slotTime), termin_iso: slotDate(state.slotDay, state.slotTime).toISOString() }
         : {};
-    return sendLead({ type, name: state.name, email: state.email, phone: state.phone, ...extra });
+    return sendLead({ type, ref: state.leadRef, name: state.name, email: state.email, phone: state.phone, ...extra });
 }
 
 function downloadIcs() {
@@ -733,57 +810,63 @@ function bindNextStep() {
 }
 
 function renderResult() {
-    const inc    = incomeOf(state.answers.einkommen);
-    const luecke = inc.net - inc.staat;
-    const buOk   = state.answers.bu === 'eigene';
-    const rlOk   = state.answers.rl === 'ja';
-    const gaps   = [!buOk, !rlOk].filter(Boolean).length;
+    const inc     = incomeOf(state.answers.einkommen);
+    const luecke  = einkommensLuecke();
+    const rente   = buRente();
+    const backups = backupStatus();
+    const fehlt   = backups.filter(b => b.stand === 'fehlt').length;
+    const offen   = backups.filter(b => b.stand === 'unklar' || b.stand === 'pruefen').length;
     const firstName = esc(state.name || 'du');
 
-    const summaryText = (() => {
-        if (gaps === 0) return `Gut aufgestellt, ${firstName}! Lass uns in 20 Minuten prüfen, ob die Beträge wirklich ausreichen.`;
-        if (!buOk && !rlOk) return 'Fällt dein Einkommen weg, trägt deine Familie alles alleine. Kein Schutz im Leben, kein Schutz für danach. Im 20-Minuten-Gespräch zeige ich dir, was genau fehlt.';
-        if (!buOk) return `Du bist für den Todesfall abgesichert – aber ${inc.net.toLocaleString('de-DE')} € Netto fallen weg, wenn du berufsunfähig wirst. Dieses Risiko wird oft unterschätzt.`;
-        return 'Dein Einkommen ist geschützt – aber deine Familie hat keinen Schutz, falls dir etwas passiert. Das schauen wir uns gemeinsam an.';
-    })();
+    const headline = fehlt === 0 && offen === 0 ? 'Alle drei Backups sind da.'
+        : fehlt === 0 ? `Bei ${offen} von 3 Backups ist noch etwas offen.`
+        : `Bei dir ${fehlt === 1 ? 'fehlt' : 'fehlen'} ${fehlt} von 3 Backups.`;
+
+    const saetze = [];
+    if (backups[0].stand === 'fehlt') saetze.push('Ohne Berufsunfähigkeitsversicherung bekommst du in der Regel keine Rente, wenn du nur deinen eigenen Beruf nicht mehr ausüben kannst.');
+    if (backups[1].stand === 'fehlt') saetze.push('Bei einer schweren Diagnose gibt es keine Einmalzahlung.');
+    if (backups[2].stand === 'fehlt') saetze.push('Stirbst du, bekommt deine Familie kein Geld aus einer Lebensversicherung.');
+    if (offen) saetze.push('Was unklar ist oder geprüft werden sollte, steht in deinen Verträgen. Das schauen wir auf Wunsch gemeinsam nach.');
+    saetze.push(fehlt || offen
+        ? 'Nicht jede Familie braucht alle drei Backups. Im 20-Minuten-Gespräch klären wir, was für euch sinnvoll ist.'
+        : 'Offen ist nur, ob die Beträge reichen. Das können wir in 20 Minuten prüfen.');
+
+    const buHinweis = rente
+        ? `Deine BU-Rente von ${eur(rente)} ist schon abgezogen.`
+        : ['eigene', 'ag'].includes(state.answers.bu) ? 'Deine BU ist hier noch nicht abgezogen.' : '';
 
     const kinderLabel = { '1': '1 Kind', '2': '2 Kinder', '3p': '3+ Kinder', erwartet: 'euer Baby' }[state.answers.kinder] || '';
-    const pill = (ok) => ok
-        ? `<span class="quiz-status-pill ok">${ICON.check} gesichert</span>`
-        : `<span class="quiz-status-pill gap">${ICON.x} Lücke</span>`;
+    const pill = {
+        da:      `<span class="quiz-status-pill ok">${ICON.check} vorhanden</span>`,
+        fehlt:   `<span class="quiz-status-pill gap">${ICON.x} fehlt</span>`,
+        unklar:  '<span class="quiz-status-pill neutral">unklar</span>',
+        pruefen: '<span class="quiz-status-pill neutral">bitte prüfen</span>',
+    };
 
     body.innerHTML = `
         <div class="quiz-step quiz-result-wrap">
             <p class="quiz-result-eyebrow">Dein Ergebnis, ${firstName}.</p>
-            <h2 class="quiz-result-headline">
-                ${gaps === 0
-                    ? 'Du bist gut aufgestellt.'
-                    : `Du hast ${gaps === 1 ? 'eine offene Lücke' : 'zwei offene Lücken'} in deiner Absicherung.`}
-            </h2>
+            <h2 class="quiz-result-headline">${headline}</h2>
 
             <div class="quiz-result-gap-card">
-                <p class="quiz-result-gap-label">Monatliche Lücke bei Berufsunfähigkeit</p>
-                <p class="quiz-result-gap-amount">−${luecke.toLocaleString('de-DE')} €</p>
-                <p class="quiz-result-gap-compare">Grobe Schätzung: Staat zahlt ca. ${inc.staat.toLocaleString('de-DE')} € · ${state.answers.einkommen === 'keine' ? 'angenommenes' : 'dein'} Netto ca. ${inc.net.toLocaleString('de-DE')} € · deine echten Werte klären wir im Gespräch</p>
+                <p class="quiz-result-gap-label">Deine Einkommenslücke bei voller Erwerbsminderung</p>
+                <p class="quiz-result-gap-amount">${luecke ? '−' : ''}${eur(luecke)} <span class="quiz-result-gap-unit">/ Monat</span></p>
+                ${buHinweis ? `<p class="quiz-result-gap-bu">${buHinweis}</p>` : ''}
+                <p class="quiz-result-gap-compare">Grobe Schätzung: ${state.answers.einkommen === 'keine' ? 'angenommenes' : 'dein'} Netto ca. ${eur(inc.net)}, vom Staat etwa ${eur(inc.staat)}, wenn du kaum noch arbeiten kannst, egal in welchem Job. Kannst du nur deinen eigenen Beruf nicht mehr ausüben, gibt es in der Regel keine Erwerbsminderungsrente.</p>
+                <p class="quiz-result-gap-compare">${SCHAETZUNG_HINWEIS}</p>
             </div>
+            <p class="quiz-result-family">Das ist deine Einkommenslücke. Eure Familienlücke kann kleiner sein, etwa wenn deine Partnerin verdient.</p>
 
             <div class="quiz-result-status">
                 <p class="quiz-result-status-title">Dein Backup-Check ${kinderLabel ? `(für ${kinderLabel})` : ''}</p>
+                ${backups.map(b => `
                 <div class="quiz-status-row">
-                    <span class="quiz-status-name">Einkommen absichern (BU)</span>
-                    ${pill(buOk)}
-                </div>
-                <div class="quiz-status-row">
-                    <span class="quiz-status-name">Familie absichern (Risikoleben)</span>
-                    ${pill(rlOk)}
-                </div>
-                <div class="quiz-status-row">
-                    <span class="quiz-status-name">Schwere Krankheiten (SK)</span>
-                    <span class="quiz-status-pill neutral">${ICON.arrow} Im Gespräch klären</span>
-                </div>
+                    <span class="quiz-status-name">${b.name}<small>${b.sub}</small></span>
+                    ${pill[b.stand]}
+                </div>`).join('')}
             </div>
 
-            <p class="quiz-result-summary">${summaryText}</p>
+            <div class="quiz-result-summary">${saetze.map(x => `<p>${x}</p>`).join('')}</div>
 
             ${nextStepHtml()}
 

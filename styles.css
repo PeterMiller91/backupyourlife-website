@@ -2116,7 +2116,7 @@ h1, h2, h3 {
 .calc-form {
     grid-area: form;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
 .calc-result { grid-area: result; }
@@ -2268,7 +2268,7 @@ h1, h2, h3 {
 /* ---------- Tablet ---------- */
 @media (max-width: 900px) {
     .calc-box {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "intro" "form" "result";
     }
 }
@@ -3714,3 +3714,19 @@ body {
     .drain-cal.is-flip b { animation: none; }
     .drain-bar i { transition: none; }
 }
+
+/* ==================== Backup-Check: Zusatzangaben ==================== */
+.quiz-step-note { font-size: 14px; line-height: 1.5; color: var(--muted); margin: -12px 0 20px; }
+.quiz-insight-note { display: block; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.quiz-suffix { border-right: none; border-left: 2px solid var(--pencil); }
+.quiz-result-gap-unit { font-size: 16px; font-weight: 500; letter-spacing: 0; }
+.quiz-result-gap-bu { margin-top: 8px; font-size: 15px; font-weight: 500; color: var(--pencil); }
+.quiz-result-family { font-size: 15px; line-height: 1.5; color: var(--body); margin: -8px 0 24px; }
+.quiz-status-row { gap: 12px; }
+.quiz-status-row .quiz-status-pill { flex-shrink: 0; }
+.quiz-status-name small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+.quiz-next-step--choice > .quiz-link-btn { display: block; margin: 4px auto 0; }
+.gap-note { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: var(--body); }
+.mobile-menu .cta-trust { margin: 8px 0 0; text-align: center; }
+.quiz-result-summary p + p { margin-top: 10px; }
+.calc-input-wrap input { min-width: 0; }
