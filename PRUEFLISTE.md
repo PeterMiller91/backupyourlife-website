@@ -10,7 +10,7 @@ Alles hier muss **von dir** (fachlich) bzw. **von einer rechtlichen Stelle** gep
 **Blockiert den Livegang:**
 
 1. **monday.com muss auf dem Server eingetragen sein** (`monday_api_token`, `monday_board_id` in `api/config.php`). Leads, Termine und Rückrufe werden nur noch dort gespeichert. Telegram meldet nur noch „Neuer Check eingegangen, Details in monday.com“. Fehlt monday.com, sieht der Besucher eine Fehlermeldung, und es kommt kein Lead an. Nach dem Livegang einmal selbst testen.
-2. **Impressum:** Anschrift des Haftpflichtversicherers (Allianz) und räumlicher Geltungsbereich laut Police. Die Platzhalterzeilen sind entfernt, die Angaben fehlen damit noch (§ 2 Abs. 1 Nr. 11 DL-InfoV).
+2. **Impressum:** Der räumliche Geltungsbereich laut Police fehlt noch (§ 2 Abs. 1 Nr. 11 DL-InfoV). Die Anschrift der Allianz Versicherungs-AG ist eingetragen (Hauptanschrift, von Daniel geliefert, nicht aus der Police): Gesellschaft mit dem Versicherungsschein abgleichen.
 3. **Freigabe der persönlichen Texte** (Startseite oben, „Was die Krankheit verändert hat“, Zeitleiste auf „Über mich“).
 4. **Datenschutz, Impressum und Häkchen-Text** fachlich prüfen lassen.
 
@@ -40,7 +40,7 @@ Noch offen:
 | Was | Datei · Stelle | Was gebraucht wird |
 |---|---|---|
 | **Datenschutzerklärung** | `datenschutz.html`, verlinkt im Footer aller Seiten, FAQ, Check und Newsletter-Formular | **Erstellt (12/2026), vor Livegang rechtlich prüfen lassen.** Offen: Logfile-Dauer bei netcup, AV-Verträge (netcup, monday.com), Google Fonts lokal hosten. An Telegram gehen keine personenbezogenen Daten mehr. |
-| Berufshaftpflicht: Anschrift des Versicherers und räumlicher Geltungsbereich | `impressum.html` | Laut Versicherungsschein der Vermögensschadenhaftpflicht (Allianz) |
+| Berufshaftpflicht: räumlicher Geltungsbereich, Gesellschaft abgleichen | `impressum.html` | Laut Versicherungsschein der Vermögensschadenhaftpflicht (Allianz) |
 | Erstinformations-PDF | dein eigenes PDF | Enthält noch die alte Anschrift (Vohenstrauß), info@daniel-schultes.de und die Honorar-Option. Die Website-Version nutzt Pullenreuth, mail@backupyourlife.de und „ausschließlich Provision“ – PDF bitte angleichen. Anschrift im Vermittlerregister prüfen. |
 | Beteiligungen über 10 % | `erstinformation.html` | Dein PDF enthält dazu keine Angabe. Prüfen, ob für dich eine Angabe nötig ist. |
 
