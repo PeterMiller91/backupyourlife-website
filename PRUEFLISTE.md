@@ -118,3 +118,12 @@ Das Formular steht auf `notfallordner.html` und läuft über `api/newsletter.php
 7. Einmal mit einer eigenen Adresse testen: Bestätigungs-Mail kommt an → Link → Rückkehr auf den Notfallordner mit „Anmeldung bestätigt“ → Kontakt steht in „BYL Newsletter“.
 
 Hinweis: Das Brevo-Konto „DS Marketing“ enthält auch die Listen anderer Projekte (Morgenlicht, Raus aus dem Gift). Der Website-Schlüssel kann technisch alle Listen ansprechen – daher eigenen Schlüssel verwenden und nur in `config.php` hinterlegen.
+
+## Freebie-Seiten: paar-quiz.html und stresstest.html (neu, 26.12.2026)
+
+- [ ] Brevo-Werte in `api/config.php` auf dem Server vorhanden (`brevo_api_key`, `brevo_newsletter_list_id`, `brevo_doi_template_id`)
+- [ ] Nach dem Livegang je einmal mit eigener Adresse testen: Anmeldung, Bestätigungs-Mail, Rückkehr zur richtigen Seite, PDF
+- [ ] Einwilligungstext am Häkchen und Datenschutz Abschnitt 8 fachlich prüfen lassen
+- [ ] Zusagen bestätigen: „20 Minuten am Telefon, kostenlos“, „Reicht dein Schutz, sage ich dir das“, „Ein Nein reicht“
+- [ ] Stresstest-PDF: Angaben zu Lohnfortzahlung, Krankengeld und Erwerbsminderungsrente prüfen
+- Optional: eigene Brevo-Listen je Blatt über `brevo_freebie_list_ids`, dann sind die Anmeldungen getrennt zählbar
