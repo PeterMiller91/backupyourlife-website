@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Familien-Stresstest: Wie lange hält euer Erspartes? | backupyourlife</title>
+    <meta name="description" content="Kostenloses Arbeitsblatt: In drei Schritten ausrechnen, wie viele Monate euer Erspartes reicht, wenn dein Gehalt wegfällt.">
+    <link rel="canonical" href="https://backupyourlife.de/stresstest.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:site_name" content="backupyourlife">
+    <meta property="og:url" content="https://backupyourlife.de/stresstest.html">
+    <meta property="og:title" content="Familien-Stresstest: Wie lange hält euer Erspartes?">
+    <meta property="og:description" content="Kostenloses Arbeitsblatt: In drei Schritten ausrechnen, wie viele Monate euer Erspartes reicht, wenn dein Gehalt wegfällt.">
+    <meta property="og:image" content="https://backupyourlife.de/Bilder%20Website/og-image.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,800&family=Caveat+Brush&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261226f">
+    <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+</head>
+<body class="freebie-page">
+
+    <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+    <header class="freebie-header">
+        <div class="container">
+            <a href="index.html" class="logo" aria-label="backupyourlife Startseite">
+                <img src="logo/logo-light.svg" alt="backupyourlife" class="logo-img" width="223" height="104">
+            </a>
+        </div>
+    </header>
+
+    <main id="inhalt" tabindex="-1">
+
+    <!-- Anmeldung (Brevo, Double-Opt-in über api/newsletter.php). Nach dem Bestätigungsklick zeigt freebie.js den Bereich "fertig". -->
+    <section class="freebie" id="freebie-start">
+        <div class="container freebie-grid">
+            <div>
+                <p class="freebie-kind">„Reicht unser Geld noch für Eis?“</p>
+                <h1>Wie viele Monate hält euer Erspartes?</h1>
+                <p class="freebie-sub">Drei Schritte, eure eigenen Zahlen. Am Ende steht eine Zahl, die ihr beide versteht.</p>
+                <ul class="freebie-list">
+                    <li>Kosten, Einnahmen und Monate auf einer Seite</li>
+                    <li>Zeigt, was nach dem Krankengeld kommt</li>
+                    <li>Eure Zahlen bleiben auf dem Papier</li>
+                </ul>
+                <form class="freebie-form" id="freebie-form" data-freebie="stresstest" novalidate>
+                    <label for="fb-email">Deine E-Mail-Adresse</label>
+                    <div class="freebie-row">
+                        <input id="fb-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="max@beispiel.de" required aria-describedby="fb-msg">
+                        <button class="btn btn-primary" type="submit" id="fb-submit">Stresstest holen</button>
+                    </div>
+                    <label class="freebie-consent">
+                        <input type="checkbox" id="fb-consent" required>
+                        <span>Ja, schick mir zweimal pro Woche das Backup-Briefing von backupyourlife (Daniel Schultes): Tipps zur Absicherung, manchmal mit Hinweis auf das kostenlose Gespräch. Dafür bekomme ich den Stresstest. Abmelden geht jederzeit über den Link in jeder Mail. Versand über Brevo, mehr in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span>
+                    </label>
+                    <div class="freebie-hp" aria-hidden="true">
+                        <label for="fb-website">Bitte leer lassen</label>
+                        <input id="fb-website" name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+                    <noscript><p>Für die Anmeldung muss JavaScript eingeschaltet sein.</p></noscript>
+                    <p class="freebie-msg" id="fb-msg" role="status" aria-live="polite"></p>
+                </form>
+            </div>
+            <img class="freebie-blatt" src="freebies/stresstest.webp" alt="Vorschau des Stresstests: Felder für Kosten, Einnahmen und Erspartes" width="760" height="1075">
+        </div>
+    </section>
+
+    <!-- Nach der Bestätigung -->
+    <section class="freebie" id="freebie-fertig" hidden>
+        <div class="container freebie-grid">
+            <div>
+                <h1 tabindex="-1" id="freebie-fertig-titel">Dein Stresstest ist da.</h1>
+                <p class="freebie-sub">Druck ihn aus und nimm einen Kontoauszug dazu. In etwa 15 Minuten kennst du eure Zahl.</p>
+                <a class="btn btn-primary btn-large" href="freebies/stresstest.pdf" target="_blank" rel="noopener" id="freebie-download">Stresstest als PDF öffnen</a>
+                <div class="freebie-weiter">
+                <h2>Ausgefüllt? Lass uns kurz draufschauen.</h2>
+                <p>20 Minuten am Telefon, kostenlos. Mach zuerst den Backup-Check, am Ende wählst du deinen Termin. Reicht dein Schutz, sage ich dir das. Ein Nein reicht.</p>
+                <button class="btn btn-primary" type="button" data-quiz-open data-cta="stresstest">Check machen und Termin wählen</button>
+                <p class="cta-trust">Kostenlos · 5 Minuten · Ergebnis sofort nach Angabe deiner E-Mail · Telefonnummer freiwillig</p>
+                </div>
+            </div>
+            <img class="freebie-blatt" src="freebies/stresstest.webp" alt="Vorschau des Stresstests: Felder für Kosten, Einnahmen und Erspartes" width="760" height="1075" loading="lazy">
+        </div>
+    </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <img src="logo/logo-dark.svg" alt="backupyourlife" class="logo-img" width="133" height="64" loading="lazy">
+                </div>
+                <nav class="footer-links" aria-label="Rechtliches">
+                    <a href="impressum.html" class="footer-link">Impressum</a>
+                    <a href="datenschutz.html" class="footer-link">Datenschutz</a>
+                    <a href="erstinformation.html" class="footer-link">Erstinformation §&thinsp;15 VersVermV</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Quiz Overlay -->
+    <div class="quiz-overlay" id="quiz-overlay" hidden aria-modal="true" role="dialog" aria-label="Backup-Check">
+        <div class="quiz-modal">
+            <div class="quiz-header">
+                <div class="quiz-logo">
+                    <img src="logo/logo-light.svg" alt="backupyourlife" class="logo-img" width="223" height="104">
+                </div>
+                <button class="quiz-close" type="button" aria-label="Backup-Check schließen" id="quiz-close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+            </div>
+            <div class="quiz-progress" aria-hidden="true">
+                <div class="quiz-progress-bar" id="quiz-progress-bar"></div>
+            </div>
+            <div class="quiz-body" id="quiz-body"></div>
+        </div>
+    </div>
+
+    <script src="script.js?v=20261126b" defer></script>
+    <script src="quiz.js?v=20261220a" defer></script>
+    <script src="freebie.js?v=20261226a" defer></script>
+</body>
+</html>

@@ -16,4 +16,5 @@ return [
     'brevo_newsletter_list_id' => 0,    // ID der Liste "BYL Newsletter"
     'brevo_doi_template_id'    => 0,    // ID der Double-Opt-in-Vorlage (Tag "optin")
     'brevo_doi_redirect_url'   => 'https://backupyourlife.de/notfallordner.html?newsletter=bestaetigt',
+    'brevo_freebie_list_ids'   => ['quiz' => 0, 'stresstest' => 0], // optional: eigene Listen, um Anmeldungen je Freebie zu zählen
 ];

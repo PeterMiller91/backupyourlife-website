@@ -11,6 +11,7 @@
  *   'brevo_newsletter_list_id'=> 22,          // ID der Liste "BYL Newsletter"
  *   'brevo_doi_template_id'   => 32,          // ID der Double-Opt-in-Vorlage (Tag "optin")
  *   'brevo_doi_redirect_url'  => 'https://backupyourlife.de/notfallordner.html?newsletter=bestaetigt',
+ *   'brevo_freebie_list_ids'  => ['quiz' => 0, 'stresstest' => 0], // optional: eigene Liste je Freebie
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -64,9 +65,21 @@ if (!$consent) {
     exit;
 }
 
+// Freebie-Seiten: nach der Bestätigung zurück zur passenden Seite. Nur diese Ziele sind erlaubt.
+$freebies = ['quiz' => 'paar-quiz.html', 'stresstest' => 'stresstest.html'];
+$freebie  = is_string($body['freebie'] ?? null) ? $body['freebie'] : '';
+$listIds  = [$listId];
+if (isset($freebies[$freebie])) {
+    $redirect = 'https://backupyourlife.de/' . $freebies[$freebie] . '?newsletter=bestaetigt';
+    $extra    = (int) ($cfg['brevo_freebie_list_ids'][$freebie] ?? 0);
+    if ($extra > 0) {
+        $listIds[] = $extra;
+    }
+}
+
 $payload = [
     'email'          => $email,
-    'includeListIds' => [$listId],
+    'includeListIds' => $listIds,
     'templateId'     => $templateId,
     'redirectionUrl' => $redirect,
 ];
